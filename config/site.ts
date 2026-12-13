@@ -1,8 +1,11 @@
 export const siteConfig = {
   name: 'Sriniwas Awasthi',
   title: 'Sriniwas Awasthi — Full-Stack Software Engineer | TypeScript, Java & Applied AI Workflows',
+  ogTitle: 'Sriniwas Awasthi | Full-Stack Software Engineer & AI Builder',
   description:
     'Portfolio of Sriniwas Awasthi — Computer Science & Software Engineering Student at P.D.A College of Engineering (Kalaburagi), building high-performance web systems, Java DSA tooling, and applied AI workflows.',
+  ogDescription:
+    'CS Engineering student building high-performance Next.js, TypeScript, Java, and applied AI systems. Explore flagship projects, GitHub activity, and resume.',
   url: 'https://sriniwas-awasthi-portfolio.netlify.app',
   ogImage: 'https://sriniwas-awasthi-portfolio.netlify.app/og.png',
   googleAnalyticsId: process.env.NEXT_PUBLIC_GA_ID || 'G-4K6M13FVMB',

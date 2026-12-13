@@ -105,3 +105,26 @@ test('GitHub Sync Data: fallback dataset provides full repository and language d
   const langDist = calculateLanguageDistribution(FALLBACK_REPOSITORIES);
   assert.ok(langDist.some((l) => l.lang === 'TypeScript'));
 });
+
+test('Open Graph Assets & Metadata: social preview banner and icons are configured for chat apps', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+
+  const ogPng = path.resolve('public/og.png');
+  const iconPng = path.resolve('public/icon.png');
+  const appleIconPng = path.resolve('public/apple-icon.png');
+
+  assert.ok(fs.existsSync(ogPng), 'public/og.png must exist');
+  assert.ok(fs.existsSync(iconPng), 'public/icon.png must exist');
+  assert.ok(fs.existsSync(appleIconPng), 'public/apple-icon.png must exist');
+
+  const ogSize = fs.statSync(ogPng).size;
+  assert.ok(ogSize > 10000 && ogSize < 600000, `public/og.png size (${ogSize} bytes) should be lightweight (<600KB) for WhatsApp/Instagram`);
+
+  const siteTs = fs.readFileSync(path.resolve('config/site.ts'), 'utf8');
+  assert.ok(siteTs.includes('https://sriniwas-awasthi-portfolio.netlify.app/og.png'), 'siteConfig.ogImage must point to Netlify og.png');
+
+  const layoutTsx = fs.readFileSync(path.resolve('app/layout.tsx'), 'utf8');
+  assert.ok(layoutTsx.includes("url: '/og.png'"), 'openGraph.images must reference /og.png');
+  assert.ok(layoutTsx.includes("card: 'summary_large_image'"), 'twitter.card must be summary_large_image');
+});

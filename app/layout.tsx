@@ -73,15 +73,16 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_US',
     url: siteConfig.url,
-    title: siteConfig.title,
-    description: siteConfig.description,
+    title: siteConfig.ogTitle,
+    description: siteConfig.ogDescription,
     siteName: siteConfig.name,
     images: [
       {
-        url: '/opengraph-image',
+        url: '/og.png',
+        secureUrl: siteConfig.ogImage,
         width: 1200,
         height: 630,
-        alt: `${siteConfig.name} — Software Engineer & AI Enthusiast`,
+        alt: `${siteConfig.name} — Full-Stack Software Engineer & AI Builder`,
         type: 'image/png',
       },
     ],
@@ -89,15 +90,19 @@ export const metadata: Metadata = {
 
   twitter: {
     card: 'summary_large_image',
-    title: siteConfig.title,
-    description: siteConfig.description,
-    images: ['/opengraph-image'],
+    title: siteConfig.ogTitle,
+    description: siteConfig.ogDescription,
+    images: ['/og.png'],
     creator: '@SriniwasAwasthi',
   },
 
   icons: {
-    icon: [{ url: '/favicon.ico', sizes: 'any' }],
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/icon.png', type: 'image/png', sizes: '192x192' },
+    ],
     shortcut: '/favicon.ico',
+    apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
     other: [{ rel: 'manifest', url: '/site.webmanifest' }],
   },
 

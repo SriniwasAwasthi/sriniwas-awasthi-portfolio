@@ -7,7 +7,7 @@ export const siteConfig = {
   ogDescription:
     'CS Engineering student building high-performance Next.js, TypeScript, Java, and applied AI systems. Explore flagship projects, GitHub activity, and resume.',
   url: 'https://sriniwas-awasthi-portfolio.netlify.app',
-  ogImage: 'https://sriniwas-awasthi-portfolio.netlify.app/og.png',
+  ogImage: 'https://sriniwas-awasthi-portfolio.netlify.app/large-banner.png',
   googleAnalyticsId: process.env.NEXT_PUBLIC_GA_ID || 'G-4K6M13FVMB',
   links: {
     github: 'https://github.com/SriniwasAwasthi',

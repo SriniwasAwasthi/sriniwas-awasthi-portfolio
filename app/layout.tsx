@@ -78,7 +78,7 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     images: [
       {
-        url: '/og.png',
+        url: '/large-banner.png',
         secureUrl: siteConfig.ogImage,
         width: 1200,
         height: 630,
@@ -92,7 +92,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: siteConfig.ogTitle,
     description: siteConfig.ogDescription,
-    images: ['/og.png'],
+    images: ['/large-banner.png'],
     creator: '@SriniwasAwasthi',
   },
 
@@ -119,30 +119,26 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <JsonLd />
-        {/* Instant anchor navigation — overrides any CSS scroll-behavior */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              document.addEventListener('click', function(e) {
-                var el = e.target.closest('a[href^="#"]');
-                if (!el) return;
-                var hash = el.getAttribute('href');
-                if (!hash || hash === '#') return;
-                var target = document.getElementById(hash.slice(1));
-                if (!target) return;
-                e.preventDefault();
-                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                history.pushState(null, '', hash);
-              });
-            `,
-          }}
-        />
-      </head>
       <body
         className={`${inter.variable} ${outfit.variable} ${caveat.variable} font-sans antialiased`}
       >
+        <JsonLd />
+        {/* Instant anchor navigation — overrides any CSS scroll-behavior */}
+        <Script id="anchor-smooth-scroll" strategy="afterInteractive">
+          {`
+            document.addEventListener('click', function(e) {
+              var el = e.target.closest('a[href^="#"]');
+              if (!el) return;
+              var hash = el.getAttribute('href');
+              if (!hash || hash === '#') return;
+              var target = document.getElementById(hash.slice(1));
+              if (!target) return;
+              e.preventDefault();
+              target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              history.pushState(null, '', hash);
+            });
+          `}
+        </Script>
         {/* Google Analytics 4 (GA4) */}
         {siteConfig.googleAnalyticsId && (
           <>

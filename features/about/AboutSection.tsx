@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Image from 'next/image';
 import { Reveal } from '@/components/animations/Reveal';
-import { Cpu, Code2, ShieldCheck, Terminal, GitBranch, ArrowUpRight } from 'lucide-react';
+import { Cpu, Code2, ShieldCheck, Terminal, GitBranch } from 'lucide-react';
 
 const engineeringPillars = [
   {
@@ -98,18 +98,6 @@ export function AboutSection() {
                 <p className="text-sm text-muted-foreground leading-relaxed font-sans">
                   When not architecting web platforms, I solve daily competitive programming problems with verified test suites and strict asymptotic guarantees.
                 </p>
-
-                <div className="mt-6 pt-6 border-t border-[#39FF14]/20 flex items-center justify-between text-xs font-mono">
-                  <span className="text-muted-foreground">Algorithmic Problem Solving</span>
-                  <a
-                    href="https://github.com/SriniwasAwasthi/java-dsa-tracker"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#39FF14] hover:underline flex items-center gap-1 font-bold"
-                  >
-                    View Solutions <ArrowUpRight className="w-3.5 h-3.5" />
-                  </a>
-                </div>
               </div>
             </Reveal>
           </div>

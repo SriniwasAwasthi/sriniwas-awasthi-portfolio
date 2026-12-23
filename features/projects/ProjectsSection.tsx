@@ -50,15 +50,32 @@ const langColors: Record<string, string> = {
   Shell: 'bg-green-600',
 };
 
+const CURATED_SECONDARY_REPOS = new Set([
+  'book-matrix-lms',
+  'thinkr-ai',
+  'hackforge-ai-command-center',
+]);
+
 export function ProjectsSection() {
   const [allRepos, setAllRepos] = React.useState<DynamicProject[]>([]);
   const [showAllRepos, setShowAllRepos] = React.useState<boolean>(false);
   const [selectedProject, setSelectedProject] = React.useState<DynamicProject | null>(null);
   const [activeVideoProject, setActiveVideoProject] = React.useState<Project | null>(null);
   const [activeImageProject, setActiveImageProject] = React.useState<Project | null>(null);
+  const cinemaVideoRef = React.useRef<HTMLVideoElement | null>(null);
   const [modalTab, setModalTab] = React.useState<
     'overview' | 'architecture' | 'adr' | 'warStory' | 'telemetry' | 'testing'
   >('overview');
+
+  const closeCinemaModal = React.useCallback(() => {
+    const vid = cinemaVideoRef.current;
+    if (vid) {
+      vid.pause();
+      vid.removeAttribute('src');
+      vid.load();
+    }
+    setActiveVideoProject(null);
+  }, []);
 
   const openProjectModal = (
     project: Project,
@@ -72,8 +89,8 @@ export function ProjectsSection() {
       summary: project.summary,
       language: project.tech[0],
       langColor: 'bg-[#39FF14]',
-      stars: 12,
-      forks: 3,
+      stars: 0,
+      forks: 0,
       updatedAt: 'Active',
       rawDate: new Date().toISOString(),
       githubUrl: project.github,
@@ -84,7 +101,9 @@ export function ProjectsSection() {
       features: project.features,
       learnings: project.learnings,
       future: project.future,
+      previewImage: project.previewImage,
       videoUrl: project.videoUrl,
+      captionsUrl: project.captionsUrl,
       videoDuration: project.videoDuration,
       adr: project.adr,
       warStory: project.warStory,
@@ -101,13 +120,9 @@ export function ProjectsSection() {
       try {
         const data = await fetchLiveGitHubStats();
         if (isMounted && data.repos && data.repos.length > 0) {
-          // Exclude configuration and profile repos like 'SriniwasAwasthi'
-          const filtered = data.repos.filter(
-            (r) =>
-              r.name.toLowerCase() !== 'sriniwasawasthi' &&
-              !flagshipProjects.some(
-                (fp) => fp.id.toLowerCase() === r.name.toLowerCase() || fp.github.endsWith(r.name),
-              ),
+          // Show only curated distinct secondary tools (avoid dumping 14 similar repos)
+          const filtered = data.repos.filter((r) =>
+            CURATED_SECONDARY_REPOS.has(r.name.toLowerCase()),
           );
 
           const formatted: DynamicProject[] = filtered.map((repo) => {
@@ -150,10 +165,6 @@ export function ProjectsSection() {
               ],
               videoUrl: details.videoUrl,
               videoDuration: details.videoDuration,
-              adr: details.adr,
-              warStory: details.warStory,
-              telemetry: details.telemetry,
-              testingHygiene: details.testingHygiene,
             };
           });
 
@@ -175,7 +186,7 @@ export function ProjectsSection() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setSelectedProject(null);
-        setActiveVideoProject(null);
+        closeCinemaModal();
         setActiveImageProject(null);
       }
     };
@@ -190,11 +201,12 @@ export function ProjectsSection() {
       document.body.style.overflow = 'unset';
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [selectedProject, activeVideoProject, activeImageProject]);
+  }, [selectedProject, activeVideoProject, activeImageProject, closeCinemaModal]);
 
   return (
     <section
       id="projects"
+      aria-labelledby="projects-heading"
       className="relative py-24 px-6 md:px-12 lg:px-24 bg-secondary/5 dark:bg-transparent border-t border-border/20 overflow-hidden"
     >
       <div className="max-w-7xl mx-auto">
@@ -212,7 +224,7 @@ export function ProjectsSection() {
             </div>
 
             <div className="flex items-center gap-4">
-              <h2 className="text-3xl md:text-4xl font-heading font-extrabold tracking-tight">
+              <h2 id="projects-heading" className="text-3xl md:text-4xl font-heading font-extrabold tracking-tight">
                 Engineering Case Studies
               </h2>
               <div className="h-[1px] bg-[#39FF14]/20 flex-grow max-w-[200px] hidden sm:block" />
@@ -251,7 +263,7 @@ export function ProjectsSection() {
                     {/* Architecture & Engineering Highlights */}
                     {project.architecture && (
                       <div className="p-4 rounded-xl bg-[#090D09] border border-[#39FF14]/20 space-y-2">
-                        <span className="text-[11px] font-mono font-bold text-[#39FF14] uppercase tracking-wider block">
+                        <span className="text-xs font-mono font-bold text-[#39FF14] uppercase tracking-wider block">
                           SYSTEM ARCHITECTURE &amp; IMPLEMENTATION
                         </span>
                         <ul className="space-y-1.5 text-xs text-muted-foreground font-sans">
@@ -271,7 +283,7 @@ export function ProjectsSection() {
                         {project.metrics.map((metric, mIdx) => (
                           <span
                             key={mIdx}
-                            className="text-[11px] font-mono px-3 py-1 rounded-lg bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14] font-semibold"
+                            className="text-xs font-mono px-3 py-1 rounded-lg bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14] font-semibold"
                           >
                             ⚡ {metric}
                           </span>
@@ -293,12 +305,13 @@ export function ProjectsSection() {
 
                     {/* Deep-Dive Architectural Fast-Pills */}
                     <div className="flex flex-wrap items-center gap-2 pt-3 pb-1">
-                      <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mr-1">
+                      <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider mr-1">
                         Deep-Dive:
                       </span>
                       <button
+                        type="button"
                         onClick={() => openProjectModal(project, 'architecture')}
-                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 hover:border-indigo-400 text-[11px] font-mono font-semibold text-indigo-400 transition-all cursor-pointer shadow-[0_0_12px_rgba(99,102,241,0.15)]"
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 hover:border-indigo-400 text-xs font-mono font-semibold text-indigo-400 transition-all cursor-pointer shadow-[0_0_12px_rgba(99,102,241,0.15)]"
                         title="View System Architecture Flowchart"
                       >
                         <Cpu className="w-3 h-3" />
@@ -306,8 +319,9 @@ export function ProjectsSection() {
                       </button>
                       {project.adr && (
                         <button
+                          type="button"
                           onClick={() => openProjectModal(project, 'adr')}
-                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#39FF14]/10 hover:bg-[#39FF14]/20 border border-[#39FF14]/30 hover:border-[#39FF14] text-[11px] font-mono font-semibold text-[#39FF14] transition-all cursor-pointer shadow-[0_0_12px_rgba(57,255,20,0.1)]"
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#39FF14]/10 hover:bg-[#39FF14]/20 border border-[#39FF14]/30 hover:border-[#39FF14] text-xs font-mono font-semibold text-[#39FF14] transition-all cursor-pointer shadow-[0_0_12px_rgba(57,255,20,0.1)]"
                           title="View Architecture Decision Record & Evolution"
                         >
                           <Layers className="w-3 h-3" />
@@ -316,8 +330,9 @@ export function ProjectsSection() {
                       )}
                       {project.warStory && (
                         <button
+                          type="button"
                           onClick={() => openProjectModal(project, 'warStory')}
-                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 hover:border-rose-500 text-[11px] font-mono font-semibold text-rose-400 transition-all cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 hover:border-rose-500 text-xs font-mono font-semibold text-rose-400 transition-all cursor-pointer"
                           title="View Hardest Production Bug & Root Cause Analysis"
                         >
                           <Flame className="w-3 h-3" />
@@ -326,8 +341,9 @@ export function ProjectsSection() {
                       )}
                       {project.telemetry && (
                         <button
+                          type="button"
                           onClick={() => openProjectModal(project, 'telemetry')}
-                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 hover:border-cyan-500 text-[11px] font-mono font-semibold text-cyan-400 transition-all cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 hover:border-cyan-500 text-xs font-mono font-semibold text-cyan-400 transition-all cursor-pointer"
                           title="View Empirical p50/p95/p99 Telemetry & Benchmarks"
                         >
                           <Activity className="w-3 h-3" />
@@ -336,8 +352,9 @@ export function ProjectsSection() {
                       )}
                       {project.testingHygiene && (
                         <button
+                          type="button"
                           onClick={() => openProjectModal(project, 'testing')}
-                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 hover:border-amber-500 text-[11px] font-mono font-semibold text-amber-400 transition-all cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 hover:border-amber-500 text-xs font-mono font-semibold text-amber-400 transition-all cursor-pointer"
                           title="View Automated Test Harness & Invariants"
                         >
                           <ShieldCheck className="w-3 h-3" />
@@ -350,8 +367,9 @@ export function ProjectsSection() {
                     <div className="flex flex-wrap items-center gap-4 pt-4">
                       {project.videoUrl ? (
                         <button
+                          type="button"
                           onClick={() => setActiveVideoProject(project)}
-                          className="px-6 py-2.5 rounded-full bg-[#39FF14] text-[#030503] font-extrabold text-xs tracking-wide shadow-[0_0_20px_rgba(57,255,20,0.4)] hover:shadow-[0_0_30px_rgba(57,255,20,0.6)] hover:bg-[#7CFF6B] transition-all flex items-center gap-2 cursor-pointer"
+                          className="px-6 py-2.5 rounded-full bg-[#39FF14] text-[#030503] font-extrabold text-xs tracking-wide shadow-[0_0_16px_rgba(57,255,20,0.22)] hover:shadow-[0_0_24px_rgba(57,255,20,0.4)] hover:bg-[#7CFF6B] transition-all flex items-center gap-2 cursor-pointer"
                         >
                           <Play className="w-4 h-4 fill-[#030503]" />
                           Watch System Demo (1080p)
@@ -361,7 +379,7 @@ export function ProjectsSection() {
                           href={project.demo}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="px-6 py-2.5 rounded-full bg-[#39FF14] text-[#030503] font-extrabold text-xs tracking-wide shadow-[0_0_20px_rgba(57,255,20,0.4)] hover:shadow-[0_0_30px_rgba(57,255,20,0.6)] hover:bg-[#7CFF6B] transition-all flex items-center gap-2"
+                          className="px-6 py-2.5 rounded-full bg-[#39FF14] text-[#030503] font-extrabold text-xs tracking-wide shadow-[0_0_16px_rgba(57,255,20,0.22)] hover:shadow-[0_0_24px_rgba(57,255,20,0.4)] hover:bg-[#7CFF6B] transition-all flex items-center gap-2"
                         >
                           <Play className="w-4 h-4 fill-[#030503]" />
                           Interactive Demo
@@ -379,6 +397,7 @@ export function ProjectsSection() {
                       </a>
 
                       <button
+                        type="button"
                         onClick={() => openProjectModal(project, 'overview')}
                         className="text-xs font-mono text-muted-foreground hover:text-[#39FF14] transition-colors underline cursor-pointer ml-auto"
                       >
@@ -390,25 +409,18 @@ export function ProjectsSection() {
                   {/* Right: Architectural UI Mockup Preview Image */}
                   <div className="lg:col-span-5 flex justify-center items-center">
                     {project.previewImage && (
-                      <div
+                      <button
+                        type="button"
                         onClick={() => setActiveImageProject(project)}
-                        className="group/img relative w-full rounded-xl overflow-hidden border border-[#39FF14]/30 shadow-[0_0_30px_rgba(57,255,20,0.15)] bg-[#030503] hover:border-[#39FF14]/70 transition-all duration-300 cursor-zoom-in"
+                        className="group/img relative w-full rounded-xl overflow-hidden border border-[#39FF14]/30 shadow-[0_0_30px_rgba(57,255,20,0.15)] bg-[#030503] hover:border-[#39FF14]/70 transition-all duration-300 cursor-zoom-in text-left block"
                         title="Click to view full-size image"
-                        role="button"
-                        tabIndex={0}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            setActiveImageProject(project);
-                          }
-                        }}
+                        aria-label={`View full-size architecture preview for ${project.name}`}
                       >
                         <Image
                           src={project.previewImage}
                           alt={`${project.name} Architecture Preview`}
                           width={600}
                           height={340}
-                          priority={idx < 2}
                           style={{ width: '100%', height: 'auto', aspectRatio: '600 / 340' }}
                           className="w-full h-auto object-cover group-hover/img:scale-[1.03] transition-transform duration-300"
                         />
@@ -420,7 +432,7 @@ export function ProjectsSection() {
                             View Full-Size Image
                           </span>
                         </div>
-                      </div>
+                      </button>
                     )}
                   </div>
                 </div>
@@ -429,20 +441,21 @@ export function ProjectsSection() {
           ))}
         </div>
 
-        {/* Secondary Accordion: View All 15+ Open Source Repositories on GitHub (Mandate 4) */}
+        {/* Secondary Accordion: View Additional Open Source Repositories on GitHub */}
         <div className="mt-20 pt-10 border-t border-[#39FF14]/20 text-center">
           <button
+            type="button"
             onClick={() => setShowAllRepos(!showAllRepos)}
             className="inline-flex items-center gap-3 px-8 py-3.5 rounded-full border-2 border-[#39FF14]/30 hover:border-[#39FF14] bg-[#060806]/80 text-foreground hover:text-[#39FF14] text-xs font-mono font-bold tracking-wider uppercase transition-all duration-300 shadow-[0_0_20px_rgba(57,255,20,0.1)] hover:shadow-[0_0_30px_rgba(57,255,20,0.3)] cursor-pointer"
           >
             {showAllRepos ? (
               <>
-                <span>Hide Secondary Utilities</span>
+                <span>Hide Secondary Repositories</span>
                 <ChevronUp className="w-4 h-4 text-[#39FF14]" />
               </>
             ) : (
               <>
-                <span>Explore All 15+ Open Source Repositories on GitHub</span>
+                <span>Explore {allRepos.length > 0 ? allRepos.length : 3} Curated Secondary Repositories</span>
                 <ChevronDown className="w-4 h-4 text-[#39FF14]" />
               </>
             )}
@@ -514,7 +527,7 @@ export function ProjectsSection() {
                 <div className="flex-shrink-0 p-5 sm:p-6 md:p-7 border-b border-border/40 flex items-start justify-between gap-4 bg-[#090D09]">
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-2.5">
-                      <span className="text-[10px] font-mono font-bold tracking-widest text-[#39FF14] uppercase px-2.5 py-0.5 rounded-full bg-[#39FF14]/10 border border-[#39FF14]/30">
+                      <span className="text-xs font-mono font-bold tracking-widest text-[#39FF14] uppercase px-2.5 py-0.5 rounded-full bg-[#39FF14]/10 border border-[#39FF14]/30">
                         {selectedProject.language}
                       </span>
                       <span className="text-xs font-mono text-muted-foreground/90">
@@ -527,32 +540,35 @@ export function ProjectsSection() {
                   </div>
 
                   <button
+                    type="button"
                     onClick={() => setSelectedProject(null)}
                     className="p-2 rounded-lg text-muted-foreground hover:text-[#39FF14] hover:bg-[#39FF14]/10 border border-transparent hover:border-[#39FF14]/30 transition-all cursor-pointer flex-shrink-0"
                     title="Close [Esc]"
+                    aria-label="Close case study modal"
                   >
                     <X className="w-5 h-5" />
                   </button>
                 </div>
 
-                {/* 6-Pillar Architectural Tabs Navigation */}
-                <div className="flex-shrink-0 flex items-center gap-1.5 px-4 sm:px-6 pt-2 border-b border-[#39FF14]/20 overflow-x-auto bg-[#070b07] no-scrollbar">
+                {/* 6-Pillar Architectural Tabs Navigation — wraps cleanly so Testing & Defense never clips */}
+                <div className="flex-shrink-0 flex flex-wrap items-center gap-1 px-4 sm:px-6 pt-2 pb-1 border-b border-[#39FF14]/20 bg-[#070b07]">
                   {[
                     { id: 'overview', label: 'Overview & STAR', icon: FileText },
-                    { id: 'architecture', label: 'System Architecture', icon: Cpu },
-                    { id: 'adr', label: 'Architecture Decision Record', icon: Layers },
-                    { id: 'warStory', label: 'War Story (Hardest Bug)', icon: Flame },
-                    { id: 'telemetry', label: 'Telemetry & Latency', icon: Activity },
+                    { id: 'architecture', label: 'Architecture', icon: Cpu },
+                    { id: 'adr', label: 'ADR', icon: Layers },
+                    { id: 'warStory', label: 'War Story', icon: Flame },
+                    { id: 'telemetry', label: 'Telemetry', icon: Activity },
                     { id: 'testing', label: 'Testing & Defense', icon: ShieldCheck },
                   ].map((tab) => {
                     const Icon = tab.icon;
                     const isActive = modalTab === tab.id;
                     return (
                       <button
+                        type="button"
                         key={tab.id}
                         onClick={() => setModalTab(tab.id as any)}
                         className={cn(
-                          'flex-shrink-0 flex items-center gap-2 py-2.5 px-3.5 text-xs font-mono font-semibold border-b-2 transition-all whitespace-nowrap cursor-pointer rounded-t-md',
+                          'flex items-center gap-1.5 py-2 px-3 text-xs font-mono font-semibold border-b-2 transition-all whitespace-nowrap cursor-pointer rounded-t-md',
                           isActive
                             ? 'border-[#39FF14] text-[#39FF14] bg-[#39FF14]/15 shadow-[0_-2px_10px_rgba(57,255,20,0.1)]'
                             : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-white/5',
@@ -578,7 +594,7 @@ export function ProjectsSection() {
                               <Zap className="w-4 h-4 fill-[#39FF14]" /> System Demonstration Video (1080p HD)
                             </h4>
                             {selectedProject.videoDuration && (
-                              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#39FF14]/10 text-[#39FF14] border border-[#39FF14]/30">
+                              <span className="text-xs font-mono px-2 py-0.5 rounded bg-[#39FF14]/10 text-[#39FF14] border border-[#39FF14]/30">
                                 Duration: {selectedProject.videoDuration}
                               </span>
                             )}
@@ -586,10 +602,21 @@ export function ProjectsSection() {
                           <div className="rounded-xl overflow-hidden border border-[#39FF14]/40 bg-black shadow-[0_0_25px_rgba(57,255,20,0.15)] aspect-video">
                             <video
                               src={selectedProject.videoUrl}
+                              poster={selectedProject.previewImage}
                               controls
                               playsInline
                               className="w-full h-full object-contain"
-                            />
+                            >
+                              {selectedProject.captionsUrl && (
+                                <track
+                                  kind="captions"
+                                  src={selectedProject.captionsUrl}
+                                  srcLang="en"
+                                  label="English"
+                                  default
+                                />
+                              )}
+                            </video>
                           </div>
                         </div>
                       )}
@@ -663,7 +690,7 @@ export function ProjectsSection() {
                   {modalTab === 'architecture' && (
                     <div className="space-y-6 animate-fadeIn">
                       <div className="flex items-center justify-between flex-wrap gap-2">
-                        <span className="text-[10px] font-mono font-bold tracking-widest text-indigo-400 uppercase px-2.5 py-1 rounded bg-indigo-500/10 border border-indigo-500/30">
+                        <span className="text-xs font-mono font-bold tracking-widest text-indigo-400 uppercase px-2.5 py-1 rounded bg-indigo-500/10 border border-indigo-500/30">
                           SYSTEM ARCHITECTURE &amp; DATA FLOW TOPOLOGY
                         </span>
                         <span className="text-xs font-mono text-muted-foreground">
@@ -674,53 +701,53 @@ export function ProjectsSection() {
                       {selectedProject.id === 'gemini-flow' && (
                         <div className="space-y-5">
                           <div className="p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/20 text-xs text-muted-foreground">
-                            <strong className="text-foreground">Gemini Flow Concurrency Architecture:</strong> Decouples PortAudio ring buffer collection into a dedicated native <code className="text-[#39FF14]">QThread</code> worker to completely eliminate UI lock contention and guarantee sub-1.0s turnaround latency from speech-end to Windows OS caret injection.
+                            <strong className="text-foreground">Gemini Flow Concurrency Architecture:</strong> Decouples PortAudio ring buffer collection into a dedicated <code className="text-[#39FF14]">QThread</code> worker to prevent GUI thread blocking during Groq/Gemini streaming, offline Faster-Whisper INT8 / Ollama Qwen 3 routing, and Win32 caret injection.
                           </div>
 
                           <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
                             <div className="p-4 rounded-xl bg-[#090D09] border border-indigo-500/30 flex flex-col justify-between space-y-3">
                               <div>
-                                <span className="text-[9px] font-mono text-indigo-400 font-bold block mb-1">STAGE 01</span>
+                                <span className="text-xs font-mono text-indigo-400 font-bold block mb-1">STAGE 01</span>
                                 <h5 className="text-xs font-heading font-bold text-foreground">SoundDevice Stream</h5>
-                                <p className="text-[11px] text-muted-foreground mt-1">PortAudio callback sampling live 16kHz float32 mono stream.</p>
+                                <p className="text-xs text-muted-foreground mt-1">16 kHz mono float32 stream with 85 Hz Butterworth fan-rumble filter &amp; Silero VAD.</p>
                               </div>
-                              <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-300 w-fit">Polyphase Downsample</span>
+                              <span className="text-xs font-mono px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-300 w-fit">85 Hz Acoustic DSP</span>
                             </div>
 
                             <div className="p-4 rounded-xl bg-[#090D09] border-2 border-[#39FF14]/50 flex flex-col justify-between space-y-3 shadow-[0_0_20px_rgba(57,255,20,0.12)]">
                               <div>
-                                <span className="text-[9px] font-mono text-[#39FF14] font-bold block mb-1">STAGE 02 (CORE)</span>
-                                <h5 className="text-xs font-heading font-bold text-foreground">Lock-Free Ring Buffer</h5>
-                                <p className="text-[11px] text-muted-foreground mt-1">Pre-allocated memory ring in QThread prevents GUI thread starvation.</p>
+                                <span className="text-xs font-mono text-[#39FF14] font-bold block mb-1">STAGE 02 (CORE)</span>
+                                <h5 className="text-xs font-heading font-bold text-foreground">QThread Ring Buffer</h5>
+                                <p className="text-xs text-muted-foreground mt-1">Pre-allocated numpy audio ring buffer in dedicated QThread isolates capture from Win32 dispatch.</p>
                               </div>
-                              <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-[#39FF14]/15 text-[#39FF14] w-fit font-bold">Zero Frame Drops</span>
+                              <span className="text-xs font-mono px-2 py-0.5 rounded bg-[#39FF14]/15 text-[#39FF14] w-fit font-bold">Non-Blocking Capture</span>
                             </div>
 
                             <div className="p-4 rounded-xl bg-[#090D09] border border-cyan-500/30 flex flex-col justify-between space-y-3">
                               <div>
-                                <span className="text-[9px] font-mono text-cyan-400 font-bold block mb-1">STAGE 03</span>
+                                <span className="text-xs font-mono text-cyan-400 font-bold block mb-1">STAGE 03</span>
                                 <h5 className="text-xs font-heading font-bold text-foreground">Hybrid AI Router</h5>
-                                <p className="text-[11px] text-muted-foreground mt-1">Gemini 2.5 Flash SSE streaming with offline Faster-Whisper int8 fallback.</p>
+                                <p className="text-xs text-muted-foreground mt-1">Groq Whisper V3 Turbo / Gemini 2.5 Flash cloud path + offline Faster-Whisper &amp; Ollama Qwen 3 1.7B.</p>
                               </div>
-                              <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 w-fit">Cloud + Offline</span>
+                              <span className="text-xs font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 w-fit">Cloud + Offline</span>
                             </div>
 
                             <div className="p-4 rounded-xl bg-[#090D09] border border-amber-500/30 flex flex-col justify-between space-y-3">
                               <div>
-                                <span className="text-[9px] font-mono text-amber-400 font-bold block mb-1">STAGE 04</span>
-                                <h5 className="text-xs font-heading font-bold text-foreground">Copy-Editor Gate</h5>
-                                <p className="text-[11px] text-muted-foreground mt-1">210+ languages polish, Hinglish auto-fix, and hallucination boundary gate.</p>
+                                <span className="text-xs font-mono text-amber-400 font-bold block mb-1">STAGE 04</span>
+                                <h5 className="text-xs font-heading font-bold text-foreground">8-Stage Post-Processor</h5>
+                                <p className="text-xs text-muted-foreground mt-1">Hinglish polish, deterministic substitution dictionary, voice macros, and password guard.</p>
                               </div>
-                              <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 w-fit">Mathematical Fidelity</span>
+                              <span className="text-xs font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 w-fit">Fidelity Gate</span>
                             </div>
 
                             <div className="p-4 rounded-xl bg-[#090D09] border border-emerald-500/30 flex flex-col justify-between space-y-3">
                               <div>
-                                <span className="text-[9px] font-mono text-emerald-400 font-bold block mb-1">STAGE 05</span>
+                                <span className="text-xs font-mono text-emerald-400 font-bold block mb-1">STAGE 05</span>
                                 <h5 className="text-xs font-heading font-bold text-foreground">Win32 Caret Injection</h5>
-                                <p className="text-[11px] text-muted-foreground mt-1">Direct caret typing via Win32 SendInput into VS Code, Slack, &amp; Terminal.</p>
+                                <p className="text-xs text-muted-foreground mt-1">Direct cursor auto-typing via Win32 SendInput into VS Code, Slack, &amp; Terminal.</p>
                               </div>
-                              <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 w-fit">&lt;10ms Dispatch</span>
+                              <span className="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 w-fit">Universal Paste</span>
                             </div>
                           </div>
                         </div>
@@ -735,38 +762,38 @@ export function ProjectsSection() {
                           <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                             <div className="p-4 rounded-xl bg-[#090D09] border border-border/40 flex flex-col justify-between space-y-3">
                               <div>
-                                <span className="text-[9px] font-mono text-muted-foreground font-bold block mb-1">LAYER 01</span>
+                                <span className="text-xs font-mono text-muted-foreground font-bold block mb-1">LAYER 01</span>
                                 <h5 className="text-xs font-heading font-bold text-foreground">Singleton AudioContext</h5>
-                                <p className="text-[11px] text-muted-foreground mt-1">Reference-counted audio facade outside React render lifecycles preventing memory leaks.</p>
+                                <p className="text-xs text-muted-foreground mt-1">Reference-counted audio facade outside React render lifecycles preventing memory leaks.</p>
                               </div>
-                              <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-primary/10 text-primary w-fit">No Node Leakage</span>
+                              <span className="text-xs font-mono px-2 py-0.5 rounded bg-primary/10 text-primary w-fit">No Node Leakage</span>
                             </div>
 
                             <div className="p-4 rounded-xl bg-[#090D09] border-2 border-[#39FF14]/40 flex flex-col justify-between space-y-3 shadow-[0_0_15px_rgba(57,255,20,0.1)]">
                               <div>
-                                <span className="text-[9px] font-mono text-[#39FF14] font-bold block mb-1">LAYER 02 (DSP)</span>
+                                <span className="text-xs font-mono text-[#39FF14] font-bold block mb-1">LAYER 02 (DSP)</span>
                                 <h5 className="text-xs font-heading font-bold text-foreground">Procedural Vinyl Synth</h5>
-                                <p className="text-[11px] text-muted-foreground mt-1">Poisson impulse pink noise crackle generator + 7-chord cyclic jazz progression synthesizer.</p>
+                                <p className="text-xs text-muted-foreground mt-1">Poisson impulse pink noise crackle generator + 7-chord cyclic jazz progression synthesizer.</p>
                               </div>
-                              <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-[#39FF14]/15 text-[#39FF14] w-fit font-bold">0 KB Media Bandwidth</span>
+                              <span className="text-xs font-mono px-2 py-0.5 rounded bg-[#39FF14]/15 text-[#39FF14] w-fit font-bold">0 KB Media Bandwidth</span>
                             </div>
 
                             <div className="p-4 rounded-xl bg-[#090D09] border border-cyan-500/30 flex flex-col justify-between space-y-3">
                               <div>
-                                <span className="text-[9px] font-mono text-cyan-400 font-bold block mb-1">LAYER 03</span>
+                                <span className="text-xs font-mono text-cyan-400 font-bold block mb-1">LAYER 03</span>
                                 <h5 className="text-xs font-heading font-bold text-foreground">Biquad Warmth Filter</h5>
-                                <p className="text-[11px] text-muted-foreground mt-1">Analog low-pass acoustic filtering removing harsh digital transients.</p>
+                                <p className="text-xs text-muted-foreground mt-1">Analog low-pass acoustic filtering removing harsh digital transients.</p>
                               </div>
-                              <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 w-fit">800Hz Low-Pass</span>
+                              <span className="text-xs font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 w-fit">800Hz Low-Pass</span>
                             </div>
 
                             <div className="p-4 rounded-xl bg-[#090D09] border border-amber-500/30 flex flex-col justify-between space-y-3">
                               <div>
-                                <span className="text-[9px] font-mono text-amber-400 font-bold block mb-1">LAYER 04</span>
+                                <span className="text-xs font-mono text-amber-400 font-bold block mb-1">LAYER 04</span>
                                 <h5 className="text-xs font-heading font-bold text-foreground">Multi-Currency Commerce</h5>
-                                <p className="text-[11px] text-muted-foreground mt-1">Real-time localized FX calculations across INR (₹), USD ($), EUR (€), &amp; GBP (£).</p>
+                                <p className="text-xs text-muted-foreground mt-1">Real-time localized FX calculations across INR (₹), USD ($), EUR (€), &amp; GBP (£).</p>
                               </div>
-                              <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 w-fit">60 FPS Framer Motion</span>
+                              <span className="text-xs font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 w-fit">60 FPS Framer Motion</span>
                             </div>
                           </div>
                         </div>
@@ -781,38 +808,38 @@ export function ProjectsSection() {
                           <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                             <div className="p-4 rounded-xl bg-[#090D09] border border-border/40 flex flex-col justify-between space-y-3">
                               <div>
-                                <span className="text-[9px] font-mono text-muted-foreground font-bold block mb-1">PHASE 01</span>
+                                <span className="text-xs font-mono text-muted-foreground font-bold block mb-1">PHASE 01</span>
                                 <h5 className="text-xs font-heading font-bold text-foreground">Recall Difficulty Input</h5>
-                                <p className="text-[11px] text-muted-foreground mt-1">User solves algorithmic problem and scores recall difficulty (Grade 0–5) with hint penalty.</p>
+                                <p className="text-xs text-muted-foreground mt-1">User solves algorithmic problem and scores recall difficulty (Grade 0–5) with hint penalty.</p>
                               </div>
-                              <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-primary/10 text-primary w-fit">Grade [0..5] Clamped</span>
+                              <span className="text-xs font-mono px-2 py-0.5 rounded bg-primary/10 text-primary w-fit">Grade [0..5] Clamped</span>
                             </div>
 
                             <div className="p-4 rounded-xl bg-[#090D09] border-2 border-emerald-500/50 flex flex-col justify-between space-y-3 shadow-[0_0_15px_rgba(16,185,129,0.12)]">
                               <div>
-                                <span className="text-[9px] font-mono text-emerald-400 font-bold block mb-1">PHASE 02 (ALGO)</span>
+                                <span className="text-xs font-mono text-emerald-400 font-bold block mb-1">PHASE 02 (ALGO)</span>
                                 <h5 className="text-xs font-heading font-bold text-foreground">SM-2 Decay Computation</h5>
-                                <p className="text-[11px] text-muted-foreground mt-1">Calculates optimal review days using ease factor EF ≥ 1.3 to prevent forgetting right at the retention brink.</p>
+                                <p className="text-xs text-muted-foreground mt-1">Calculates optimal review days using ease factor EF ≥ 1.3 to prevent forgetting right at the retention brink.</p>
                               </div>
-                              <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 w-fit font-bold">1d → 6d → I(n-1)*EF</span>
+                              <span className="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 w-fit font-bold">1d → 6d → I(n-1)*EF</span>
                             </div>
 
                             <div className="p-4 rounded-xl bg-[#090D09] border border-cyan-500/30 flex flex-col justify-between space-y-3">
                               <div>
-                                <span className="text-[9px] font-mono text-cyan-400 font-bold block mb-1">PHASE 03</span>
+                                <span className="text-xs font-mono text-cyan-400 font-bold block mb-1">PHASE 03</span>
                                 <h5 className="text-xs font-heading font-bold text-foreground">Structured AI Mentor</h5>
-                                <p className="text-[11px] text-muted-foreground mt-1">Gemini 3.7 JSON schema RPC validating Big-O time and space bounds on student code.</p>
+                                <p className="text-xs text-muted-foreground mt-1">@google/genai JSON schema prompt contract validating Big-O time and space bounds on student code.</p>
                               </div>
-                              <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 w-fit">Typed Prompt Schema</span>
+                              <span className="text-xs font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 w-fit">Typed Prompt Schema</span>
                             </div>
 
                             <div className="p-4 rounded-xl bg-[#090D09] border border-amber-500/30 flex flex-col justify-between space-y-3">
                               <div>
-                                <span className="text-[9px] font-mono text-amber-400 font-bold block mb-1">PHASE 04</span>
+                                <span className="text-xs font-mono text-amber-400 font-bold block mb-1">PHASE 04</span>
                                 <h5 className="text-xs font-heading font-bold text-foreground">Offline Capacitor Sync</h5>
-                                <p className="text-[11px] text-muted-foreground mt-1">Atomic immutable reducer pattern with schema versioning preventing mobile race conditions.</p>
+                                <p className="text-xs text-muted-foreground mt-1">Atomic immutable reducer pattern with schema versioning preventing mobile race conditions.</p>
                               </div>
-                              <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 w-fit">&lt;8.5MB Android APK</span>
+                              <span className="text-xs font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 w-fit">&lt;8.5MB Android APK</span>
                             </div>
                           </div>
                         </div>
@@ -827,38 +854,38 @@ export function ProjectsSection() {
                           <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                             <div className="p-4 rounded-xl bg-[#090D09] border border-border/40 flex flex-col justify-between space-y-3">
                               <div>
-                                <span className="text-[9px] font-mono text-muted-foreground font-bold block mb-1">STAGE 01</span>
+                                <span className="text-xs font-mono text-muted-foreground font-bold block mb-1">STAGE 01</span>
                                 <h5 className="text-xs font-heading font-bold text-foreground">Idle-Time Pre-Decoder</h5>
-                                <p className="text-[11px] text-muted-foreground mt-1">Asynchronously pre-decodes 150 frames into persistent ImageBitmap ring array.</p>
+                                <p className="text-xs text-muted-foreground mt-1">Asynchronously pre-decodes 150 frames into persistent ImageBitmap ring array.</p>
                               </div>
-                              <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-primary/10 text-primary w-fit">Zero Main-Thread Block</span>
+                              <span className="text-xs font-mono px-2 py-0.5 rounded bg-primary/10 text-primary w-fit">Zero Main-Thread Block</span>
                             </div>
 
                             <div className="p-4 rounded-xl bg-[#090D09] border-2 border-[#00FF87]/40 flex flex-col justify-between space-y-3 shadow-[0_0_15px_rgba(0,255,135,0.1)]">
                               <div>
-                                <span className="text-[9px] font-mono text-[#00FF87] font-bold block mb-1">STAGE 02 (GPU)</span>
+                                <span className="text-xs font-mono text-[#00FF87] font-bold block mb-1">STAGE 02 (GPU)</span>
                                 <h5 className="text-xs font-heading font-bold text-foreground">Desynchronized Canvas</h5>
-                                <p className="text-[11px] text-muted-foreground mt-1">Hardware-accelerated Canvas2D context draws bitmaps directly from RAM without network round-trips.</p>
+                                <p className="text-xs text-muted-foreground mt-1">Hardware-accelerated Canvas2D context draws bitmaps directly from RAM without network round-trips.</p>
                               </div>
-                              <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-[#00FF87]/15 text-[#00FF87] w-fit font-bold">60 FPS Locked Scrub</span>
+                              <span className="text-xs font-mono px-2 py-0.5 rounded bg-[#00FF87]/15 text-[#00FF87] w-fit font-bold">60 FPS Locked Scrub</span>
                             </div>
 
                             <div className="p-4 rounded-xl bg-[#090D09] border border-cyan-500/30 flex flex-col justify-between space-y-3">
                               <div>
-                                <span className="text-[9px] font-mono text-cyan-400 font-bold block mb-1">STAGE 03</span>
+                                <span className="text-xs font-mono text-cyan-400 font-bold block mb-1">STAGE 03</span>
                                 <h5 className="text-xs font-heading font-bold text-foreground">72-Stage Walkthrough</h5>
-                                <p className="text-[11px] text-muted-foreground mt-1">Interactive architectural perspective interpolation across 72 camera stages.</p>
+                                <p className="text-xs text-muted-foreground mt-1">Interactive architectural perspective interpolation across 72 camera stages.</p>
                               </div>
-                              <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 w-fit">Spatial Depth Map</span>
+                              <span className="text-xs font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 w-fit">Spatial Depth Map</span>
                             </div>
 
                             <div className="p-4 rounded-xl bg-[#090D09] border border-amber-500/30 flex flex-col justify-between space-y-3">
                               <div>
-                                <span className="text-[9px] font-mono text-amber-400 font-bold block mb-1">STAGE 04</span>
+                                <span className="text-xs font-mono text-amber-400 font-bold block mb-1">STAGE 04</span>
                                 <h5 className="text-xs font-heading font-bold text-foreground">Procedural Coastal Audio</h5>
-                                <p className="text-[11px] text-muted-foreground mt-1">Web Audio API ocean wave synthesis with day/night ambient frequency shifting.</p>
+                                <p className="text-xs text-muted-foreground mt-1">Web Audio API ocean wave synthesis with day/night ambient frequency shifting.</p>
                               </div>
-                              <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 w-fit">Clean Disconnect on Exit</span>
+                              <span className="text-xs font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 w-fit">Clean Disconnect on Exit</span>
                             </div>
                           </div>
                         </div>
@@ -893,7 +920,7 @@ export function ProjectsSection() {
                   {modalTab === 'adr' && (
                     <div className="space-y-6 animate-fadeIn">
                       <div className="flex items-center justify-between flex-wrap gap-2">
-                        <span className="text-[10px] font-mono font-bold tracking-widest text-[#39FF14] uppercase px-2.5 py-1 rounded bg-[#39FF14]/10 border border-[#39FF14]/30">
+                        <span className="text-xs font-mono font-bold tracking-widest text-[#39FF14] uppercase px-2.5 py-1 rounded bg-[#39FF14]/10 border border-[#39FF14]/30">
                           RFC / ARCHITECTURE DECISION RECORD (ADR)
                         </span>
                         <span className="text-xs font-mono text-muted-foreground">
@@ -973,7 +1000,7 @@ export function ProjectsSection() {
                   {modalTab === 'warStory' && (
                     <div className="space-y-6 animate-fadeIn">
                       <div className="flex items-center justify-between flex-wrap gap-2">
-                        <span className="text-[10px] font-mono font-bold tracking-widest text-rose-400 uppercase px-2.5 py-1 rounded bg-rose-500/10 border border-rose-500/30">
+                        <span className="text-xs font-mono font-bold tracking-widest text-rose-400 uppercase px-2.5 py-1 rounded bg-rose-500/10 border border-rose-500/30">
                           PRODUCTION POST-MORTEM &amp; ROOT CAUSE ANALYSIS (RCA)
                         </span>
                         <span className="text-xs font-mono text-muted-foreground">
@@ -987,7 +1014,7 @@ export function ProjectsSection() {
                             <h4 className="text-sm font-heading font-extrabold text-foreground mb-1">
                               💥 {selectedProject.warStory.title}
                             </h4>
-                            <span className="text-[11px] font-mono text-rose-400">
+                            <span className="text-xs font-mono text-rose-400">
                               A real-world production incident that tested concurrency limits and architecture boundaries.
                             </span>
                           </div>
@@ -1038,7 +1065,7 @@ export function ProjectsSection() {
                   {modalTab === 'telemetry' && (
                     <div className="space-y-6 animate-fadeIn">
                       <div className="flex items-center justify-between flex-wrap gap-2">
-                        <span className="text-[10px] font-mono font-bold tracking-widest text-cyan-400 uppercase px-2.5 py-1 rounded bg-cyan-500/10 border border-cyan-500/30">
+                        <span className="text-xs font-mono font-bold tracking-widest text-cyan-400 uppercase px-2.5 py-1 rounded bg-cyan-500/10 border border-cyan-500/30">
                           EMPIRICAL PERFORMANCE &amp; LATENCY TELEMETRY MATRIX
                         </span>
                         <span className="text-xs font-mono text-muted-foreground">
@@ -1050,7 +1077,7 @@ export function ProjectsSection() {
                         <>
                           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                             <div className="p-4 rounded-xl bg-[#090D09] border border-cyan-500/20 space-y-1">
-                              <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider block">
+                              <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider block">
                                 p50 Median Latency
                               </span>
                               <span className="text-lg font-heading font-extrabold text-cyan-400">
@@ -1059,7 +1086,7 @@ export function ProjectsSection() {
                             </div>
 
                             <div className="p-4 rounded-xl bg-[#090D09] border border-cyan-500/30 space-y-1">
-                              <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider block">
+                              <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider block">
                                 p95 Tail Latency
                               </span>
                               <span className="text-lg font-heading font-extrabold text-cyan-400">
@@ -1068,7 +1095,7 @@ export function ProjectsSection() {
                             </div>
 
                             <div className="p-4 rounded-xl bg-[#090D09] border border-cyan-500/40 space-y-1">
-                              <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider block">
+                              <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider block">
                                 p99 Worst-Case Latency
                               </span>
                               <span className="text-lg font-heading font-extrabold text-[#39FF14]">
@@ -1077,7 +1104,7 @@ export function ProjectsSection() {
                             </div>
 
                             <div className="p-4 rounded-xl bg-[#090D09] border border-border/40 space-y-1">
-                              <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider block">
+                              <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider block">
                                 Cold Boot Initialization
                               </span>
                               <span className="text-sm font-mono font-bold text-foreground">
@@ -1086,7 +1113,7 @@ export function ProjectsSection() {
                             </div>
 
                             <div className="p-4 rounded-xl bg-[#090D09] border border-border/40 space-y-1">
-                              <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider block">
+                              <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider block">
                                 Warm Action Response
                               </span>
                               <span className="text-sm font-mono font-bold text-foreground">
@@ -1095,7 +1122,7 @@ export function ProjectsSection() {
                             </div>
 
                             <div className="p-4 rounded-xl bg-[#090D09] border border-border/40 space-y-1">
-                              <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider block">
+                              <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider block">
                                 Resident Memory (RSS)
                               </span>
                               <span className="text-sm font-mono font-bold text-foreground">
@@ -1104,7 +1131,7 @@ export function ProjectsSection() {
                             </div>
 
                             <div className="p-4 rounded-xl bg-[#090D09] border border-border/40 sm:col-span-2 lg:col-span-3 space-y-1">
-                              <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider block">
+                              <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider block">
                                 Throughput &amp; Execution Stability
                               </span>
                               <span className="text-sm font-mono font-bold text-[#39FF14]">
@@ -1115,7 +1142,7 @@ export function ProjectsSection() {
 
                           {selectedProject.telemetry.notes && (
                             <div className="p-4 rounded-xl bg-[#090D09] border border-border/40 space-y-1.5">
-                              <span className="text-[10px] font-mono text-[#39FF14] uppercase tracking-wider font-bold block">
+                              <span className="text-xs font-mono text-[#39FF14] uppercase tracking-wider font-bold block">
                                 Benchmark Measurement Methodology &amp; Environment
                               </span>
                               <p className="text-xs text-muted-foreground leading-relaxed font-sans">
@@ -1134,11 +1161,11 @@ export function ProjectsSection() {
                   {modalTab === 'testing' && (
                     <div className="space-y-6 animate-fadeIn">
                       <div className="flex items-center justify-between flex-wrap gap-2">
-                        <span className="text-[10px] font-mono font-bold tracking-widest text-amber-400 uppercase px-2.5 py-1 rounded bg-amber-500/10 border border-amber-500/30">
-                          DEFENSIVE ENGINEERING &amp; AUTOMATED TEST HARNESS
+                        <span className="text-xs font-mono font-bold tracking-widest text-amber-400 uppercase px-2.5 py-1 rounded bg-amber-500/10 border border-amber-500/30">
+                          DEFENSIVE ENGINEERING &amp; VERIFICATION
                         </span>
                         <span className="text-xs font-mono text-muted-foreground">
-                          Status: <span className="text-[#39FF14] font-semibold">100% Passing</span>
+                          Scope: <span className="text-[#39FF14] font-semibold">Repo-Verified Checks</span>
                         </span>
                       </div>
 
@@ -1150,8 +1177,8 @@ export function ProjectsSection() {
                               <span className="text-xs font-mono font-bold text-foreground block">
                                 {selectedProject.testingHygiene.testCoverage}
                               </span>
-                              <span className="text-[11px] font-mono text-amber-400">
-                                Verified automated test harness executed on continuous integration pipelines.
+                              <span className="text-xs font-mono text-amber-400">
+                                Reflects actual checks present in the GitHub repository.
                               </span>
                             </div>
                           </div>
@@ -1217,6 +1244,7 @@ export function ProjectsSection() {
 
                     {selectedProject.videoUrl && (
                       <button
+                        type="button"
                         onClick={() => {
                           const proj = flagshipProjects.find((p) => p.id === selectedProject.id);
                           if (proj) {
@@ -1233,6 +1261,7 @@ export function ProjectsSection() {
                   </div>
 
                   <button
+                    type="button"
                     onClick={() => setSelectedProject(null)}
                     className="text-xs font-mono text-muted-foreground hover:text-foreground cursor-pointer px-2 py-1"
                   >
@@ -1253,7 +1282,7 @@ export function ProjectsSection() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                onClick={() => setActiveVideoProject(null)}
+                onClick={closeCinemaModal}
                 className="absolute inset-0 bg-black/90 backdrop-blur-xl"
               />
 
@@ -1293,7 +1322,8 @@ export function ProjectsSection() {
                       </a>
                     )}
                     <button
-                      onClick={() => setActiveVideoProject(null)}
+                      type="button"
+                      onClick={closeCinemaModal}
                       className="p-2 rounded-lg text-muted-foreground hover:text-[#39FF14] hover:bg-[#39FF14]/10 border border-transparent hover:border-[#39FF14]/30 transition-all cursor-pointer"
                       title="Close Cinema [Esc]"
                       aria-label="Close Cinema"
@@ -1306,13 +1336,24 @@ export function ProjectsSection() {
                 {/* Video Player */}
                 <div className="relative aspect-video w-full bg-black flex items-center justify-center">
                   <video
+                    ref={cinemaVideoRef}
                     src={activeVideoProject.videoUrl}
                     poster={activeVideoProject.previewImage}
                     autoPlay
                     controls
                     playsInline
                     className="w-full h-full object-contain"
-                  />
+                  >
+                    {activeVideoProject.captionsUrl && (
+                      <track
+                        kind="captions"
+                        src={activeVideoProject.captionsUrl}
+                        srcLang="en"
+                        label="English"
+                        default
+                      />
+                    )}
+                  </video>
                 </div>
 
                 {/* Cinema Footer */}
@@ -1327,31 +1368,11 @@ export function ProjectsSection() {
 
                   <div className="flex items-center gap-3">
                     <button
+                      type="button"
                       onClick={() => {
                         const proj = activeVideoProject;
-                        setActiveVideoProject(null);
-                        setSelectedProject({
-                          id: proj.id,
-                          name: proj.name,
-                          displayName: proj.name,
-                          summary: proj.summary,
-                          language: proj.tech[0],
-                          langColor: 'bg-[#39FF14]',
-                          stars: 12,
-                          forks: 3,
-                          updatedAt: 'Active',
-                          rawDate: new Date().toISOString(),
-                          githubUrl: proj.github,
-                          tech: proj.tech,
-                          coverColor: proj.coverColor,
-                          problem: proj.problem,
-                          solution: proj.solution,
-                          features: proj.features,
-                          learnings: proj.learnings,
-                          future: proj.future,
-                          videoUrl: proj.videoUrl,
-                          videoDuration: proj.videoDuration,
-                        });
+                        closeCinemaModal();
+                        openProjectModal(proj, 'overview');
                       }}
                       className="text-[#39FF14] hover:underline font-mono text-xs cursor-pointer"
                     >
@@ -1412,6 +1433,7 @@ export function ProjectsSection() {
                       Open Original
                     </a>
                     <button
+                      type="button"
                       onClick={() => setActiveImageProject(null)}
                       className="p-2 rounded-lg text-muted-foreground hover:text-[#39FF14] hover:bg-[#39FF14]/10 border border-transparent hover:border-[#39FF14]/30 transition-all cursor-pointer"
                       title="Close Preview [Esc]"
@@ -1441,6 +1463,7 @@ export function ProjectsSection() {
                   <div className="flex items-center gap-3">
                     {activeImageProject.videoUrl && (
                       <button
+                        type="button"
                         onClick={() => {
                           const proj = activeImageProject;
                           setActiveImageProject(null);
@@ -1453,6 +1476,7 @@ export function ProjectsSection() {
                       </button>
                     )}
                     <button
+                      type="button"
                       onClick={() => setActiveImageProject(null)}
                       className="text-xs font-mono text-muted-foreground hover:text-[#39FF14] transition-colors cursor-pointer px-2 py-1"
                     >

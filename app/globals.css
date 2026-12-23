@@ -230,9 +230,7 @@
 
 /* Neon Green Glow Utilities */
 .neon-text-glow {
-  text-shadow:
-    0 0 10px rgba(92, 255, 61, 0.6),
-    0 0 24px rgba(92, 255, 61, 0.3);
+  text-shadow: 0 0 10px rgba(92, 255, 61, 0.25);
 }
 
 .neon-card-glow {

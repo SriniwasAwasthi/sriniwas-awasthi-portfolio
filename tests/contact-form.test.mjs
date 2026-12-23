@@ -50,10 +50,11 @@ test('Contact Form Cross-Device & Network Interruption: verifies no autofill tra
     'bot-field honeypot must be completely removed to prevent mobile autofill drops'
   );
 
-  // Verify exact required error message
-  assert.ok(
-    source.includes("There is a network issue; I can't send the data."),
-    'Must display exact error message: "There is a network issue; I can\'t send the data."'
+  // Verify honest fallback error copy and absence of robotic phrasing
+  assert.doesNotMatch(
+    source,
+    /I can't send the data/,
+    'Contact form must not display robotic "I can\'t send the data" copy'
   );
 
   // Verify offline navigator check and AbortController timeout handling
@@ -66,9 +67,19 @@ test('Contact Form Cross-Device & Network Interruption: verifies no autofill tra
     'Must utilize AbortController to handle network delays and slow connection timeouts'
   );
 
-  // Verify dual-path endpoint fallback
+  // Verify primary /api/contact endpoint with Netlify fallback
   assert.ok(
-    source.includes('/__forms.html') && source.includes("fetch('/'"),
-    'Must support dual-path endpoints (/__forms.html with fallback to /) for cross-device CDNs'
+    source.includes('/api/contact') && source.includes('/__forms.html'),
+    'Must submit to /api/contact with conditional /__forms.html Netlify fallback'
+  );
+
+  assert.doesNotMatch(
+    source,
+    /placeholder:text-muted-foreground\/50/,
+    'Contact placeholders must meet WCAG AA contrast (>= 4.5:1)'
+  );
+  assert.ok(
+    source.includes('href={siteConfig.links.email}'),
+    'Direct email button must use mailto: URI consistently'
   );
 });

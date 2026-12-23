@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState, ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { gsap } from 'gsap';
 import { Menu, X, ArrowRight, FileText } from 'lucide-react';
@@ -16,6 +17,7 @@ interface PillNavProps {
   logo: ReactNode | string;
   logoAlt?: string;
   items: PillNavItem[];
+  mobileItems?: PillNavItem[];
   activeHref?: string;
   className?: string;
   ease?: string;
@@ -32,6 +34,7 @@ const PillNav = ({
   logo,
   logoAlt = 'Logo',
   items,
+  mobileItems,
   activeHref,
   className = '',
   ease = 'power3.easeOut',
@@ -40,20 +43,20 @@ const PillNav = ({
   hoveredPillTextColor = '#120F17',
   pillTextColor,
   onMobileMenuClick,
-  initialLoadAnimation = true,
   rightActions,
 }: PillNavProps) => {
   const resolvedPillTextColor = pillTextColor ?? baseColor;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const circleRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const tlRefs = useRef<(gsap.core.Timeline | null)[]>([]);
   const activeTweenRefs = useRef<(gsap.core.Tween | null)[]>([]);
-  const logoImgRef = useRef<HTMLImageElement>(null);
-  const logoTweenRef = useRef<gsap.core.Tween | null>(null);
   const hamburgerRef = useRef<HTMLButtonElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
-  const navItemsRef = useRef<HTMLDivElement>(null);
-  const logoRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const layout = () => {
@@ -63,6 +66,8 @@ const PillNav = ({
         const pill = circle.parentElement;
         const rect = pill.getBoundingClientRect();
         const { width: w, height: h } = rect;
+        if (w === 0 || h === 0) return;
+
         const R = ((w * w) / 4 + h * h) / (2 * h);
         const D = Math.ceil(2 * R) + 2;
         const delta = Math.ceil(R - Math.sqrt(Math.max(0, R * R - (w * w) / 4))) + 1;
@@ -79,10 +84,10 @@ const PillNav = ({
         });
 
         const label = pill.querySelector('.pill-label');
-        const white = pill.querySelector('.pill-label-hover');
+        const hoverLabel = pill.querySelector('.pill-label-hover');
 
         if (label) gsap.set(label, { y: 0 });
-        if (white) gsap.set(white, { y: h + 12, opacity: 0 });
+        if (hoverLabel) gsap.set(hoverLabel, { y: h, opacity: 1 });
 
         const index = circleRefs.current.indexOf(circle);
         if (index === -1) return;
@@ -93,12 +98,12 @@ const PillNav = ({
         tl.to(circle, { scale: 1.2, xPercent: -50, duration: 2, ease, overwrite: 'auto' }, 0);
 
         if (label) {
-          tl.to(label, { y: -(h + 8), duration: 2, ease, overwrite: 'auto' }, 0);
+          tl.to(label, { y: -h, duration: 2, ease, overwrite: 'auto' }, 0);
         }
 
-        if (white) {
-          gsap.set(white, { y: Math.ceil(h + 100), opacity: 0 });
-          tl.to(white, { y: 0, opacity: 1, duration: 2, ease, overwrite: 'auto' }, 0);
+        if (hoverLabel) {
+          gsap.set(hoverLabel, { y: h, opacity: 1 });
+          tl.to(hoverLabel, { y: 0, opacity: 1, duration: 2, ease, overwrite: 'auto' }, 0);
         }
 
         tlRefs.current[index] = tl;
@@ -114,36 +119,12 @@ const PillNav = ({
       document.fonts.ready.then(layout).catch(() => {});
     }
 
-    const menu = mobileMenuRef.current;
-    if (menu) {
-      gsap.set(menu, { visibility: 'hidden', opacity: 0, scaleY: 1 });
-    }
-
-    if (initialLoadAnimation) {
-      const logoEl = logoRef.current;
-      const navItems = navItemsRef.current;
-
-      if (logoEl) {
-        gsap.set(logoEl, { scale: 0 });
-        gsap.to(logoEl, {
-          scale: 1,
-          duration: 0.6,
-          ease,
-        });
-      }
-
-      if (navItems) {
-        gsap.set(navItems, { width: 0, overflow: 'hidden' });
-        gsap.to(navItems, {
-          width: 'auto',
-          duration: 0.6,
-          ease,
-        });
-      }
-    }
-
-    return () => window.removeEventListener('resize', onResize);
-  }, [items, ease, initialLoadAnimation]);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      tlRefs.current.forEach((tl) => tl?.kill());
+      activeTweenRefs.current.forEach((tw) => tw?.kill());
+    };
+  }, [items, ease]);
 
   const handleEnter = (i: number) => {
     const tl = tlRefs.current[i];
@@ -167,48 +148,13 @@ const PillNav = ({
     });
   };
 
-  const handleLogoEnter = () => {
-    // Disabled logo rotation/rollback animation on hover as requested
-    return;
-  };
-
   const openMobileMenu = () => {
     setIsMobileMenuOpen(true);
-    const menu = mobileMenuRef.current;
-    if (menu) {
-      gsap.killTweensOf(menu);
-      gsap.set(menu, { visibility: 'visible' });
-      gsap.fromTo(
-        menu,
-        { opacity: 0, y: -10, scale: 0.98 },
-        {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          duration: 0.25,
-          ease: 'power2.out',
-        },
-      );
-    }
     onMobileMenuClick?.();
   };
 
   const closeMobileMenu = () => {
     setIsMobileMenuOpen(false);
-    const menu = mobileMenuRef.current;
-    if (menu) {
-      gsap.killTweensOf(menu);
-      gsap.to(menu, {
-        opacity: 0,
-        y: -10,
-        scale: 0.98,
-        duration: 0.2,
-        ease: 'power2.in',
-        onComplete: () => {
-          gsap.set(menu, { visibility: 'hidden' });
-        },
-      });
-    }
   };
 
   const toggleMobileMenu = () => {
@@ -220,13 +166,25 @@ const PillNav = ({
   };
 
   useEffect(() => {
+    if (isMobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isMobileMenuOpen]);
+
+  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isMobileMenuOpen) {
         closeMobileMenu();
+        hamburgerRef.current?.focus();
       }
     };
     const handleResize = () => {
-      if (window.innerWidth > 768 && isMobileMenuOpen) {
+      if (window.innerWidth >= 1024 && isMobileMenuOpen) {
         closeMobileMenu();
       }
     };
@@ -238,26 +196,6 @@ const PillNav = ({
     };
   }, [isMobileMenuOpen]);
 
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent | TouchEvent) => {
-      if (
-        isMobileMenuOpen &&
-        mobileMenuRef.current &&
-        !mobileMenuRef.current.contains(e.target as Node) &&
-        hamburgerRef.current &&
-        !hamburgerRef.current.contains(e.target as Node)
-      ) {
-        closeMobileMenu();
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('touchstart', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('touchstart', handleClickOutside);
-    };
-  }, [isMobileMenuOpen]);
-
   const isExternalLink = (href: string) =>
     href.startsWith('http://') ||
     href.startsWith('https://') ||
@@ -266,7 +204,7 @@ const PillNav = ({
     href.startsWith('tel:') ||
     href.startsWith('#');
 
-  const isRouterLink = (href: string) => href && !isExternalLink(href);
+  const isRouterLink = (href: string) => Boolean(href && !isExternalLink(href));
 
   const cssVars = {
     ['--base']: baseColor,
@@ -279,11 +217,108 @@ const PillNav = ({
     if (typeof logo === 'string') {
       return (
         /* eslint-disable-next-line @next/next/no-img-element */
-        <img src={logo} alt={logoAlt} ref={logoImgRef} className="w-full h-full object-cover" />
+        <img src={logo} alt={logoAlt} className="w-full h-full object-cover" />
       );
     }
-    return <div ref={logoImgRef as unknown as React.RefObject<HTMLDivElement | null>}>{logo}</div>;
+    return logo;
   };
+
+  const mobileDrawerPortal =
+    mounted && isMobileMenuOpen
+      ? createPortal(
+          <div className="mobile-drawer-root" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
+            <div
+              className="mobile-menu-backdrop"
+              onClick={closeMobileMenu}
+              aria-hidden="true"
+            />
+
+            <div className="mobile-menu-popover is-open" ref={mobileMenuRef}>
+              <div className="mobile-menu-header">
+                <span className="text-xs font-mono font-bold tracking-widest uppercase text-[#39FF14] flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[#39FF14] animate-pulse" />
+                  Navigation
+                </span>
+                <button
+                  type="button"
+                  onClick={closeMobileMenu}
+                  aria-label="Close navigation menu"
+                  className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#39FF14]/40 bg-[#060806] text-[#39FF14] hover:border-[#39FF14] hover:bg-[#39FF14]/15 transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <ul className="mobile-menu-list">
+                {(mobileItems ?? items).map((item, i) => {
+                  const isActive = activeHref === item.href;
+                  const itemLabel = item.label.toUpperCase();
+                  return (
+                    <li key={item.href || `mobile-item-${i}`}>
+                      {isRouterLink(item.href) ? (
+                        <Link
+                          href={item.href}
+                          className={`mobile-menu-link${isActive ? ' is-active' : ''}`}
+                          onClick={closeMobileMenu}
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <span className="text-xs font-mono text-[#39FF14]/80">
+                              0{i + 1}
+                            </span>
+                            <span className="font-heading font-extrabold tracking-wider">{itemLabel}</span>
+                          </span>
+                          {isActive && (
+                            <span className="w-2 h-2 rounded-full bg-[#39FF14] shadow-[0_0_8px_#39FF14]" />
+                          )}
+                        </Link>
+                      ) : (
+                        <a
+                          href={item.href}
+                          className={`mobile-menu-link${isActive ? ' is-active' : ''}`}
+                          onClick={closeMobileMenu}
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <span className="text-xs font-mono text-[#39FF14]/80">
+                              0{i + 1}
+                            </span>
+                            <span className="font-heading font-extrabold tracking-wider">{itemLabel}</span>
+                          </span>
+                          {isActive && (
+                            <span className="w-2 h-2 rounded-full bg-[#39FF14] shadow-[0_0_8px_#39FF14]" />
+                          )}
+                        </a>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <div className="mobile-menu-actions">
+                <a
+                  href="/SRINIWAS_Resume.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  download="Sriniwas_Awasthi_Resume.pdf"
+                  className="mobile-action-btn mobile-action-resume"
+                  onClick={closeMobileMenu}
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  Resume
+                </a>
+                <a
+                  href="#contact"
+                  className="mobile-action-btn mobile-action-contact"
+                  onClick={closeMobileMenu}
+                >
+                  Contact
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )
+      : null;
 
   return (
     <div className="pill-nav-container w-full">
@@ -293,11 +328,6 @@ const PillNav = ({
             className="pill-logo"
             href={items[0].href}
             aria-label="Sriniwas Awasthi - Home"
-            onMouseEnter={handleLogoEnter}
-            role="menuitem"
-            ref={(el) => {
-              logoRef.current = el;
-            }}
           >
             {renderLogoContent()}
           </Link>
@@ -306,16 +336,12 @@ const PillNav = ({
             className="pill-logo"
             href={items?.[0]?.href || '#'}
             aria-label="Sriniwas Awasthi - Home"
-            onMouseEnter={handleLogoEnter}
-            ref={(el) => {
-              logoRef.current = el;
-            }}
           >
             {renderLogoContent()}
           </a>
         )}
 
-        <div className="pill-nav-items desktop-only" ref={navItemsRef}>
+        <div className="pill-nav-items desktop-only">
           <ul className="pill-list" role="menubar">
             {items.map((item, i) => (
               <li key={item.href || `item-${i}`} role="none">
@@ -327,6 +353,7 @@ const PillNav = ({
                     aria-label={item.ariaLabel || item.label}
                     onMouseEnter={() => handleEnter(i)}
                     onMouseLeave={() => handleLeave(i)}
+                    onClick={() => handleLeave(i)}
                   >
                     <span
                       className="hover-circle"
@@ -350,6 +377,7 @@ const PillNav = ({
                     aria-label={item.ariaLabel || item.label}
                     onMouseEnter={() => handleEnter(i)}
                     onMouseLeave={() => handleLeave(i)}
+                    onClick={() => handleLeave(i)}
                   >
                     <span
                       className="hover-circle"
@@ -372,12 +400,13 @@ const PillNav = ({
         </div>
 
         {rightActions && (
-          <div className="pill-right-actions desktop-only flex items-center gap-3">
+          <div className="pill-right-actions desktop-only flex items-center gap-2.5 shrink-0">
             {rightActions}
           </div>
         )}
 
         <button
+          type="button"
           className="mobile-menu-button mobile-only"
           onClick={toggleMobileMenu}
           aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -392,96 +421,7 @@ const PillNav = ({
         </button>
       </nav>
 
-      {/* Backdrop overlay for mobile menu */}
-      {isMobileMenuOpen && (
-        <div
-          className="mobile-menu-backdrop fixed inset-0 bg-black/70 backdrop-blur-sm z-40"
-          onClick={closeMobileMenu}
-          aria-hidden="true"
-        />
-      )}
-
-      <div
-        className={`mobile-menu-popover ${isMobileMenuOpen ? 'is-open' : ''}`}
-        ref={mobileMenuRef}
-      >
-        <div className="mobile-menu-header">
-          <span className="text-[11px] font-mono font-bold tracking-widest uppercase text-[#39FF14] flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#39FF14] animate-pulse" />
-            Navigation
-          </span>
-          <span className="text-[10px] font-mono text-muted-foreground uppercase">
-            Menu
-          </span>
-        </div>
-
-        <ul className="mobile-menu-list">
-          {items.map((item, i) => {
-            const isActive = activeHref === item.href;
-            const itemLabel = item.label.toUpperCase();
-            return (
-              <li key={item.href || `mobile-item-${i}`}>
-                {isRouterLink(item.href) ? (
-                  <Link
-                    href={item.href}
-                    className={`mobile-menu-link${isActive ? ' is-active' : ''}`}
-                    onClick={closeMobileMenu}
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <span className="text-[10px] font-mono text-[#39FF14]/70">
-                        0{i + 1}
-                      </span>
-                      <span className="font-heading font-extrabold tracking-wider">{itemLabel}</span>
-                    </span>
-                    {isActive && (
-                      <span className="w-2 h-2 rounded-full bg-[#39FF14] shadow-[0_0_8px_#39FF14]" />
-                    )}
-                  </Link>
-                ) : (
-                  <a
-                    href={item.href}
-                    className={`mobile-menu-link${isActive ? ' is-active' : ''}`}
-                    onClick={closeMobileMenu}
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <span className="text-[10px] font-mono text-[#39FF14]/70">
-                        0{i + 1}
-                      </span>
-                      <span className="font-heading font-extrabold tracking-wider">{itemLabel}</span>
-                    </span>
-                    {isActive && (
-                      <span className="w-2 h-2 rounded-full bg-[#39FF14] shadow-[0_0_8px_#39FF14]" />
-                    )}
-                  </a>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-
-        {/* Mobile Action CTAs */}
-        <div className="mobile-menu-actions">
-          <a
-            href="/SRINIWAS_Resume.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            download="Sriniwas_Awasthi_Resume.pdf"
-            className="mobile-action-btn mobile-action-resume"
-            onClick={closeMobileMenu}
-          >
-            <FileText className="w-3.5 h-3.5" />
-            Resume
-          </a>
-          <a
-            href="#contact"
-            className="mobile-action-btn mobile-action-contact"
-            onClick={closeMobileMenu}
-          >
-            Contact
-            <ArrowRight className="w-3.5 h-3.5" />
-          </a>
-        </div>
-      </div>
+      {mobileDrawerPortal}
     </div>
   );
 };

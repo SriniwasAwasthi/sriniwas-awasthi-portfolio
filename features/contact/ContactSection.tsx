@@ -81,7 +81,9 @@ export function ContactSection() {
 
     // 1. Immediate offline check for Wi-Fi / mobile data loss
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      setErrorMessage("There is a network issue; I can't send the data.");
+      setErrorMessage(
+        'You appear to be offline. Reconnect or copy your draft and email sriawasthi164@gmail.com directly.'
+      );
       setIsSubmitting(false);
       return;
     }
@@ -97,63 +99,88 @@ export function ContactSection() {
     }, 10000);
 
     try {
-      // Encode form data with clean trimming for cross-device consistency
-      const payload = new URLSearchParams({
-        'form-name': 'contact',
+      const jsonPayload = {
         name: formData.name.trim(),
         email: formData.email.trim(),
         subject: formData.subject.trim(),
         message: formData.message.trim(),
-      }).toString();
+      };
 
-      // Dual-endpoint submission: Primary /__forms.html with fallback to /
-      let res: Response | null = null;
-      try {
-        res = await fetch('/__forms.html', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            Accept: 'application/json, text/plain, */*',
-          },
-          body: payload,
-          signal: controller.signal,
-        });
-      } catch (primaryErr: unknown) {
-        if (primaryErr instanceof DOMException && primaryErr.name === 'AbortError') {
-          throw primaryErr;
-        }
-        // Fallback to root path if /__forms.html fails on certain mobile CDNs
-        res = await fetch('/', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            Accept: 'application/json, text/plain, */*',
-          },
-          body: payload,
-          signal: controller.signal,
-        });
-      }
+      const apiRes = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(jsonPayload),
+        signal: controller.signal,
+      });
 
-      clearTimeout(timeoutId);
-
-      if (res && (res.ok || res.status === 200 || res.status === 302 || res.status === 303)) {
+      if (apiRes.ok) {
+        clearTimeout(timeoutId);
         setSubmitted(true);
         setErrorMessage(null);
         setFormData(INITIAL_FORM_DATA);
         if (formRef.current) formRef.current.reset();
-      } else {
-        throw new Error("There is a network issue; I can't send the data.");
+        return;
       }
+
+      const apiBody = (await apiRes.json().catch(() => null)) as
+        | { code?: string; message?: string }
+        | null;
+
+      // Only attempt Netlify static form endpoint when actually hosted on Netlify
+      const isNetlifyHost =
+        typeof window !== 'undefined' &&
+        (window.location.hostname.endsWith('.netlify.app') ||
+          process.env.NEXT_PUBLIC_USE_NETLIFY_FORMS === 'true');
+
+      if (apiBody?.code === 'DELIVERY_NOT_CONFIGURED' && isNetlifyHost) {
+        const netlifyPayload = new URLSearchParams({
+          'form-name': 'contact',
+          ...jsonPayload,
+        }).toString();
+
+        const netlifyRes = await fetch('/__forms.html', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Accept: 'application/json, text/plain, */*',
+          },
+          body: netlifyPayload,
+          signal: controller.signal,
+        });
+
+        clearTimeout(timeoutId);
+
+        if (netlifyRes.ok || netlifyRes.status === 302 || netlifyRes.status === 303) {
+          setSubmitted(true);
+          setErrorMessage(null);
+          setFormData(INITIAL_FORM_DATA);
+          if (formRef.current) formRef.current.reset();
+          return;
+        }
+      }
+
+      clearTimeout(timeoutId);
+      throw new Error(
+        apiBody?.message ||
+          'Direct form delivery is unavailable right now. Use Gmail, your default mail app, or copy the draft below.'
+      );
     } catch (err: unknown) {
       clearTimeout(timeoutId);
       setSubmitted(false);
 
       if (err instanceof DOMException && err.name === 'AbortError') {
         setErrorMessage(
-          "There is a network issue; I can't send the data. Request timed out due to network delay."
+          'Request timed out due to a slow network. Please use the pre-filled email options below.'
         );
+      } else if (err instanceof Error && err.message) {
+        setErrorMessage(err.message);
       } else {
-        setErrorMessage("There is a network issue; I can't send the data.");
+        setErrorMessage(
+          'Unable to send the form right now. Please use Gmail, your default mail app, or copy the draft below.'
+        );
       }
     } finally {
       setIsSubmitting(false);
@@ -163,6 +190,7 @@ export function ContactSection() {
   return (
     <section
       id="contact"
+      aria-labelledby="contact-heading"
       className="relative py-24 px-6 md:px-12 lg:px-24 bg-secondary/5 dark:bg-transparent border-t border-border/20 overflow-hidden"
     >
       {/* Background radial glow */}
@@ -177,7 +205,7 @@ export function ContactSection() {
                 <span className="text-xs font-bold tracking-widest text-[#39FF14] uppercase font-mono mb-2 block neon-text-glow">
                   10 // Direct Outreach
                 </span>
-                <h2 className="text-3xl md:text-4xl font-heading font-extrabold tracking-tight">
+                <h2 id="contact-heading" className="text-3xl md:text-4xl font-heading font-extrabold tracking-tight">
                   Start a Conversation
                 </h2>
                 <p className="text-sm text-muted-foreground leading-relaxed font-sans">
@@ -247,17 +275,35 @@ export function ContactSection() {
                   </a>
                 </div>
 
-                {/* Direct Gmail Compose Link */}
-                <a
-                  href="https://mail.google.com/mail/?view=cm&fs=1&to=sriawasthi164@gmail.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full text-xs text-muted-foreground hover:text-[#39FF14] transition-all duration-300 py-3 cursor-pointer flex items-center justify-center gap-2 border border-[#39FF14]/30 hover:border-[#39FF14] rounded-full bg-[#090B09] hover:bg-[#39FF14]/10 shadow-[0_0_15px_rgba(57,255,20,0.05)] hover:shadow-[0_0_25px_rgba(57,255,20,0.2)] group"
-                  title="Open Gmail to compose and send an email directly to sriawasthi164@gmail.com"
-                >
-                  <Mail className="w-4 h-4 text-[#39FF14] group-hover:scale-110 transition-transform" />
-                  <span className="font-mono font-medium">Direct: sriawasthi164@gmail.com</span>
-                </a>
+                {/* Direct Mailto Link + Copy Email */}
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                  <a
+                    href={siteConfig.links.email}
+                    className="sm:col-span-8 text-xs text-muted-foreground hover:text-[#39FF14] transition-all duration-300 py-3 px-4 cursor-pointer flex items-center justify-center gap-2 border border-[#39FF14]/30 hover:border-[#39FF14] rounded-full bg-[#090B09] hover:bg-[#39FF14]/10 shadow-[0_0_15px_rgba(57,255,20,0.05)] hover:shadow-[0_0_25px_rgba(57,255,20,0.2)] group"
+                    title="Open your mail client to email sriawasthi164@gmail.com"
+                  >
+                    <Mail className="w-4 h-4 text-[#39FF14] group-hover:scale-110 transition-transform shrink-0" />
+                    <span className="font-mono font-medium truncate">Direct: {emailAddress}</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={copyEmail}
+                    aria-label="Copy Email Address"
+                    className="sm:col-span-4 text-xs text-muted-foreground hover:text-[#39FF14] transition-all duration-300 py-3 px-4 cursor-pointer flex items-center justify-center gap-1.5 border border-[#39FF14]/30 hover:border-[#39FF14] rounded-full bg-[#090B09] hover:bg-[#39FF14]/10 font-mono font-medium"
+                  >
+                    {copied ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-[#39FF14]" />
+                        <span className="text-[#39FF14]">Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5 text-[#39FF14]" />
+                        <span>Copy Email</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
             </Reveal>
           </div>
@@ -310,8 +356,7 @@ export function ContactSection() {
                     ref={formRef}
                     name="contact"
                     method="POST"
-                    action="/__forms.html"
-                    data-netlify="true"
+                    action="/api/contact"
                     autoComplete="on"
                     onSubmit={handleSubmit}
                     className="space-y-4"
@@ -338,7 +383,7 @@ export function ContactSection() {
                           value={formData.name}
                           onChange={handleChange}
                           placeholder="Alex Vance"
-                          className="w-full px-4 py-2.5 rounded-lg bg-[#0a100a] border border-[#39FF14]/20 focus:border-[#39FF14] focus:outline-none focus:ring-1 focus:ring-[#39FF14] text-xs font-mono text-foreground placeholder:text-muted-foreground/50 transition-all"
+                          className="w-full px-4 py-2.5 rounded-lg bg-[#0a100a] border border-[#39FF14]/20 focus:border-[#39FF14] focus:outline-none focus:ring-1 focus:ring-[#39FF14] text-xs font-mono text-foreground placeholder:text-[#9cb09c] transition-all"
                         />
                       </div>
 
@@ -360,7 +405,7 @@ export function ContactSection() {
                           value={formData.email}
                           onChange={handleChange}
                           placeholder="alex@company.com"
-                          className="w-full px-4 py-2.5 rounded-lg bg-[#0a100a] border border-[#39FF14]/20 focus:border-[#39FF14] focus:outline-none focus:ring-1 focus:ring-[#39FF14] text-xs font-mono text-foreground placeholder:text-muted-foreground/50 transition-all"
+                          className="w-full px-4 py-2.5 rounded-lg bg-[#0a100a] border border-[#39FF14]/20 focus:border-[#39FF14] focus:outline-none focus:ring-1 focus:ring-[#39FF14] text-xs font-mono text-foreground placeholder:text-[#9cb09c] transition-all"
                         />
                       </div>
                     </div>
@@ -382,7 +427,7 @@ export function ContactSection() {
                         value={formData.subject}
                         onChange={handleChange}
                         placeholder="Software Engineering Internship / Systems Discussion"
-                        className="w-full px-4 py-2.5 rounded-lg bg-[#0a100a] border border-[#39FF14]/20 focus:border-[#39FF14] focus:outline-none focus:ring-1 focus:ring-[#39FF14] text-xs font-mono text-foreground placeholder:text-muted-foreground/50 transition-all"
+                        className="w-full px-4 py-2.5 rounded-lg bg-[#0a100a] border border-[#39FF14]/20 focus:border-[#39FF14] focus:outline-none focus:ring-1 focus:ring-[#39FF14] text-xs font-mono text-foreground placeholder:text-[#9cb09c] transition-all"
                       />
                     </div>
 
@@ -403,7 +448,7 @@ export function ContactSection() {
                         value={formData.message}
                         onChange={handleChange}
                         placeholder="Share role specifics, technical requirements, or collaboration ideas..."
-                        className="w-full px-4 py-2.5 rounded-lg bg-[#0a100a] border border-[#39FF14]/20 focus:border-[#39FF14] focus:outline-none focus:ring-1 focus:ring-[#39FF14] text-xs font-mono text-foreground placeholder:text-muted-foreground/50 transition-all resize-none"
+                        className="w-full px-4 py-2.5 rounded-lg bg-[#0a100a] border border-[#39FF14]/20 focus:border-[#39FF14] focus:outline-none focus:ring-1 focus:ring-[#39FF14] text-xs font-mono text-foreground placeholder:text-[#9cb09c] transition-all resize-none"
                       />
                     </div>
 
@@ -421,7 +466,7 @@ export function ContactSection() {
                         </div>
 
                         {/* Instant Fallback Options */}
-                        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-rose-500/20 font-mono text-[11px]">
+                        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-rose-500/20 font-mono text-xs">
                           <a
                             href={directGmailUrl}
                             target="_blank"

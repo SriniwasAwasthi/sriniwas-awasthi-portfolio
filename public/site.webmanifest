@@ -1,11 +1,11 @@
 {
-  "name": "Sri Nivas — Portfolio",
-  "short_name": "Sri Nivas",
-  "description": "Portfolio of Sri Nivas (Sriniwas Awasthi) — Computer Science Engineering Student, Full Stack Developer, and AI Enthusiast.",
+  "name": "Sriniwas Awasthi — Portfolio",
+  "short_name": "Sriniwas Awasthi",
+  "description": "Portfolio of Sriniwas Awasthi — Computer Science & Engineering Student, Full-Stack Software Engineer, and AI Systems Builder.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#04040d",
-  "theme_color": "#04040d",
+  "background_color": "#030503",
+  "theme_color": "#030503",
   "orientation": "portrait-primary",
   "icons": [
     {

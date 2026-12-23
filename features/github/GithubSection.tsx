@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Github, Code, ArrowUpRight, Loader2, RefreshCw, Layers, ShieldCheck, Activity } from 'lucide-react';
+import { Github, Code, ArrowUpRight, Loader2, RefreshCw } from 'lucide-react';
 import { Reveal } from '@/components/animations/Reveal';
 import { cn } from '@/lib/utils';
 import {
@@ -102,6 +102,7 @@ export function GithubSection() {
   return (
     <section
       id="github"
+      aria-labelledby="github-heading"
       className="relative py-24 px-6 md:px-12 lg:px-24 border-t border-border/20 overflow-hidden"
     >
       <div className="max-w-7xl mx-auto">
@@ -112,7 +113,7 @@ export function GithubSection() {
               <span className="text-xs font-bold tracking-widest text-[#39FF14] uppercase font-mono mb-2 neon-text-glow">
                 05 // GitHub Live Sync
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#39FF14]/30 bg-[#39FF14]/10 text-[11px] font-mono font-semibold text-[#39FF14]">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#39FF14]/30 bg-[#39FF14]/10 text-xs font-mono font-semibold text-[#39FF14]">
                 {isLive ? (
                   <>
                     <span className="w-2 h-2 rounded-full bg-[#39FF14] animate-pulse" />
@@ -128,7 +129,7 @@ export function GithubSection() {
             </div>
 
             <div className="flex items-center gap-4 mt-1">
-              <h2 className="text-3xl md:text-4xl font-heading font-extrabold tracking-tight">
+              <h2 id="github-heading" className="text-3xl md:text-4xl font-heading font-extrabold tracking-tight">
                 GitHub Activity &amp; Repositories
               </h2>
               <div className="h-[1px] bg-[#39FF14]/20 flex-grow max-w-[200px] hidden sm:block" />
@@ -197,7 +198,7 @@ export function GithubSection() {
                     <span className="text-xs text-muted-foreground font-bold tracking-wider uppercase block font-heading">
                       {totalContributions} contributions in the last year
                     </span>
-                    <span className="text-[11px] text-muted-foreground font-mono">
+                    <span className="text-xs text-muted-foreground font-mono">
                       Rolling 52-Week Activity
                     </span>
                   </div>
@@ -320,7 +321,7 @@ export function GithubSection() {
                     )}
 
                     {/* Heatmap Footer: Info & Legend */}
-                    <div className="flex items-center justify-between text-[10px] text-muted-foreground pt-3 mt-2 border-t border-[#30363d]/40">
+                    <div className="flex items-center justify-between text-xs text-muted-foreground pt-3 mt-2 border-t border-[#30363d]/40">
                       <a
                         href="https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-github-profile/managing-contribution-settings-on-your-profile/why-are-my-contributions-not-showing-up-on-my-profile"
                         target="_blank"
@@ -356,22 +357,6 @@ export function GithubSection() {
                         <span>More</span>
                       </div>
                     </div>
-
-                    {/* Engineering Quality & Telemetry Banner */}
-                    <div className="mt-4 pt-3 border-t border-[#30363d]/50 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px] font-mono">
-                      <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#0e4429]/40 border border-[#006d32]/40 text-[#39FF14]">
-                        <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                        <span>Tests: 7/7 Passing</span>
-                      </div>
-                      <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#161b22] border border-[#30363d]/60 text-muted-foreground">
-                        <Activity className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                        <span>Edge Cache: ISR 3600s</span>
-                      </div>
-                      <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#161b22] border border-[#30363d]/60 text-muted-foreground">
-                        <Code className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                        <span>Type Safety: Strict (0 Any)</span>
-                      </div>
-                    </div>
                   </div>
                 </div>
               </div>
@@ -397,10 +382,10 @@ export function GithubSection() {
 
                       <div className="flex items-start justify-between mb-2">
                         <div>
-                          <h4 className="font-heading font-bold text-sm text-foreground group-hover:text-[#39FF14] transition-colors">
+                          <h3 className="font-heading font-bold text-sm text-foreground group-hover:text-[#39FF14] transition-colors">
                             {repo.name}
-                          </h4>
-                          <span className="text-[11px] text-[#7CFF6B] font-mono block">
+                          </h3>
+                          <span className="text-xs text-[#7CFF6B] font-mono block">
                             {repo.displayName}
                           </span>
                         </div>
@@ -411,12 +396,12 @@ export function GithubSection() {
                         {repo.description}
                       </p>
 
-                      <div className="flex items-center justify-between text-[10px] text-muted-foreground font-mono">
+                      <div className="flex items-center justify-between text-xs text-muted-foreground font-mono">
                         <div className="flex items-center gap-1.5">
                           <div className={cn('w-2 h-2 rounded-full', repo.langColor)} />
                           <span>{repo.language}</span>
                         </div>
-                        <span className="text-[10px] text-muted-foreground">{repo.updated}</span>
+                        <span className="text-xs text-muted-foreground">{repo.updated}</span>
                       </div>
                     </a>
                   </Reveal>
@@ -439,12 +424,12 @@ export function GithubSection() {
                       <h3 className="font-heading font-bold text-sm text-foreground">
                         Language Distribution
                       </h3>
-                      <span className="text-[10px] text-muted-foreground font-mono block">
+                      <span className="text-xs text-muted-foreground font-mono block">
                         Across {totalRepos} public repositories
                       </span>
                     </div>
                   </div>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#161b22] border border-[#39FF14]/30 text-[#39FF14] text-[11px] font-mono font-semibold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#161b22] border border-[#39FF14]/30 text-[#39FF14] text-xs font-mono font-semibold">
                     {languageDistribution.length} Stacks
                   </span>
                 </div>
@@ -500,7 +485,7 @@ export function GithubSection() {
                             </span>
                             <span
                               className={cn(
-                                'text-[9px] font-mono font-semibold block h-3 leading-3 mt-0.5 transition-all duration-200',
+                                'text-xs font-mono font-semibold block h-3 leading-3 mt-0.5 transition-all duration-200',
                                 isHovered
                                   ? 'opacity-100 text-foreground font-bold'
                                   : 'opacity-0'
@@ -555,7 +540,7 @@ export function GithubSection() {
                           <div className="mt-2.5 text-center select-none">
                             <span
                               className={cn(
-                                'text-[10px] font-mono font-bold uppercase tracking-wider block transition-all duration-200',
+                                'text-xs font-mono font-bold uppercase tracking-wider block transition-all duration-200',
                                 isHovered ? 'scale-110 font-extrabold' : 'text-muted-foreground'
                               )}
                               style={{
@@ -646,7 +631,7 @@ export function GithubSection() {
 
                           <span
                             className={cn(
-                              'text-[11px] font-mono px-2 py-0.5 rounded border transition-colors duration-200',
+                              'text-xs font-mono px-2 py-0.5 rounded border transition-colors duration-200',
                               isHovered
                                 ? 'bg-[#161b22] text-foreground border-white/30 font-semibold'
                                 : 'bg-[#161b22] border-border/40 text-muted-foreground'
@@ -672,13 +657,13 @@ export function GithubSection() {
                   })}
                 </div>
 
-                {/* Footer Status - Removed Dominant / Percentage Text */}
-                <div className="pt-2 border-t border-border/20 flex items-center justify-between text-[11px] text-muted-foreground font-mono">
+                {/* Footer Status */}
+                <div className="pt-2 border-t border-border/20 flex items-center justify-between text-xs text-muted-foreground font-mono">
                   <div className="flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#39FF14] animate-pulse" />
                     <span>Real-Time Sync</span>
                   </div>
-                  <span className="text-[11px] text-muted-foreground font-mono">
+                  <span className="text-xs text-muted-foreground font-mono">
                     {totalRepos} Repositories Synced
                   </span>
                 </div>

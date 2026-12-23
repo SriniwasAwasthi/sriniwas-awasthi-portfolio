@@ -9,29 +9,29 @@ const engineeringPillars = [
   {
     title: 'Concurrency & Audio DSP',
     description:
-      'Designing non-blocking async pipelines, Web Audio API DSP synthesis, and concurrent React 19 UI state machines without frame drops.',
-    metric: '60 FPS UI · <420ms Latency',
+      'Decoupling 16 kHz audio ring buffers into dedicated QThread workers, Web Audio API synthesis, and concurrent React 19 UI state.',
+    metric: 'Dedicated QThread · Web Audio DSP',
     icon: Cpu,
   },
   {
     title: 'Algorithmic Problem Solving',
     description:
-      'Designing algorithmic solutions in Java and C++ with strict asymptotic Big-O bounds, invariant verification, and optimal space complexity.',
-    metric: 'Asymptotic Big-O Bounds',
+      'Practicing algorithmic problem solving in Java and C++ with asymptotic Big-O analysis across Trees, Graphs, and Dynamic Programming.',
+    metric: 'Asymptotic Big-O Analysis',
     icon: Code2,
   },
   {
     title: 'Defensive Architecture & Contracts',
     description:
-      'Zero loose "any" types, explicit Zod runtime schema boundaries, and normalized relational SQLite/PostgreSQL database schemas.',
-    metric: 'Strict Types · Validated RPC',
+      'Strict TypeScript types, structured AI JSON schema contracts, and indexed relational SQLite schemas.',
+    metric: 'Strict TS · Indexed SQLite',
     icon: ShieldCheck,
   },
   {
     title: 'CI/CD & Automated Verification',
     description:
-      'Unit testing suites, pre-commit hygiene with Husky and lint-staged, and automated GitHub Actions verification workflows before merging.',
-    metric: 'Automated CI Gates · Test-Driven',
+      'Node test runner suites, Python unittest modules, pre-commit hygiene with Husky, and GitHub Actions build checks.',
+    metric: 'Automated CI Build Gates',
     icon: Terminal,
   },
 ];
@@ -40,6 +40,7 @@ export function AboutSection() {
   return (
     <section
       id="about"
+      aria-labelledby="about-heading"
       className="relative py-24 px-6 md:px-12 lg:px-24 bg-secondary/10 dark:bg-transparent border-t border-border/20 overflow-hidden"
     >
       <div className="max-w-7xl mx-auto">
@@ -50,7 +51,7 @@ export function AboutSection() {
               01 // Engineering Profile
             </span>
             <div className="flex items-center gap-4">
-              <h2 className="text-3xl md:text-4xl font-heading font-extrabold tracking-tight">
+              <h2 id="about-heading" className="text-3xl md:text-4xl font-heading font-extrabold tracking-tight">
                 Engineering Discipline &amp; Systems
               </h2>
               <div className="h-[1px] bg-[#39FF14]/20 flex-grow max-w-[200px] hidden sm:block" />
@@ -71,7 +72,6 @@ export function AboutSection() {
                       alt="Sriniwas Awasthi - Software Engineer"
                       width={112}
                       height={112}
-                      priority
                       className="w-full h-full object-cover object-top"
                     />
                   </div>
@@ -80,9 +80,9 @@ export function AboutSection() {
                       Sriniwas Awasthi
                     </h3>
                     <p className="text-xs font-mono text-[#39FF14] mt-1 font-bold">
-                      Full-Stack Software Engineer
+                      CS Undergraduate &amp; Full-Stack Builder
                     </p>
-                    <p className="text-[11px] text-muted-foreground mt-1">
+                    <p className="text-xs text-muted-foreground mt-1">
                       P.D.A College of Engineering, Kalaburagi
                     </p>
                   </div>
@@ -118,7 +118,7 @@ export function AboutSection() {
                           <div className="p-3 rounded-xl bg-[#39FF14]/10 text-[#39FF14] border border-[#39FF14]/30 group-hover:scale-110 transition-transform duration-300">
                             <Icon className="w-5 h-5" />
                           </div>
-                          <span className="text-[10px] font-mono text-[#39FF14] bg-[#39FF14]/10 px-2 py-0.5 rounded border border-[#39FF14]/20 font-bold">
+                          <span className="text-xs font-mono text-[#39FF14] bg-[#39FF14]/10 px-2 py-0.5 rounded border border-[#39FF14]/20 font-bold">
                             0{idx + 1}
                           </span>
                         </div>
@@ -130,7 +130,7 @@ export function AboutSection() {
                         </p>
                       </div>
 
-                      <div className="pt-3 border-t border-[#39FF14]/20 flex items-center justify-between text-[11px] font-mono text-[#39FF14]">
+                      <div className="pt-3 border-t border-[#39FF14]/20 flex items-center justify-between text-xs font-mono text-[#39FF14]">
                         <span>Metric:</span>
                         <span className="font-bold">{pillar.metric}</span>
                       </div>

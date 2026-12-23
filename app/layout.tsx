@@ -10,10 +10,7 @@ import { JsonLd } from '@/components/JsonLd';
    Viewport (separate export per Next.js 14+)
 ───────────────────────────────────────────── */
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#04040d' },
-  ],
+  themeColor: '#030503',
   width: 'device-width',
   initialScale: 1,
 };
@@ -49,9 +46,9 @@ export const metadata: Metadata = {
     'Web Development',
   ],
 
-  authors: [{ name: 'Sriniwas', url: siteConfig.url }],
-  creator: 'Sriniwas',
-  publisher: 'Sriniwas',
+  authors: [{ name: 'Sriniwas Awasthi', url: siteConfig.url }],
+  creator: 'Sriniwas Awasthi',
+  publisher: 'Sriniwas Awasthi',
 
   robots: {
     index: true,
@@ -123,13 +120,25 @@ export default function RootLayout({
         className={`${inter.variable} ${outfit.variable} ${caveat.variable} font-sans antialiased`}
       >
         <JsonLd />
-        {/* Instant anchor navigation — overrides any CSS scroll-behavior */}
+        {/* Instant anchor navigation & initial hash jump alignment */}
         <Script id="anchor-smooth-scroll" strategy="afterInteractive">
           {`
+            function scrollToHashTarget(hash, smooth) {
+              if (!hash || hash === '#') return;
+              var target = document.getElementById(hash.slice(1));
+              if (!target) return;
+              target.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+            }
+            if (window.location.hash) {
+              requestAnimationFrame(function() {
+                scrollToHashTarget(window.location.hash, false);
+              });
+            }
             document.addEventListener('click', function(e) {
-              var el = e.target.closest('a[href^="#"]');
+              var el = e.target.closest('a[href^="#"], a[href^="/#"]');
               if (!el) return;
-              var hash = el.getAttribute('href');
+              var rawHref = el.getAttribute('href') || '';
+              var hash = rawHref.startsWith('/#') ? rawHref.slice(1) : rawHref;
               if (!hash || hash === '#') return;
               var target = document.getElementById(hash.slice(1));
               if (!target) return;
@@ -139,14 +148,14 @@ export default function RootLayout({
             });
           `}
         </Script>
-        {/* Google Analytics 4 (GA4) */}
+        {/* Google Analytics 4 (GA4) — lazyOnload so analytics never blocks initial window.load */}
         {siteConfig.googleAnalyticsId && (
           <>
             <Script
               src={`https://www.googletagmanager.com/gtag/js?id=${siteConfig.googleAnalyticsId}`}
-              strategy="afterInteractive"
+              strategy="lazyOnload"
             />
-            <Script id="google-analytics-init" strategy="afterInteractive">
+            <Script id="google-analytics-init" strategy="lazyOnload">
               {`
                 window.dataLayer = window.dataLayer || [];
                 function gtag(){dataLayer.push(arguments);}

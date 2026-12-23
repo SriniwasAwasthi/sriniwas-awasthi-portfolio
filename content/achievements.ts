@@ -48,7 +48,7 @@ export const achievements: Achievement[] = [
 export const achievementPlaceholders: AchievementPlaceholder[] = [
   {
     label: 'Open-Source Tooling & Repositories',
-    description: 'Maintaining 16+ public repositories with automated CI pipelines, strict TypeScript types, and clean Git history.',
+    description: 'Maintaining 19 public repositories on GitHub spanning TypeScript, Python, JavaScript, and C/SQL projects.',
     iconName: 'GitPullRequest',
   },
   {

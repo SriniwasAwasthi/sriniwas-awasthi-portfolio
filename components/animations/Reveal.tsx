@@ -14,14 +14,19 @@ interface RevealProps {
 }
 
 /**
- * Ultra-smooth, hardware-accelerated reveal animation.
- * Hydration-safe: prevents SSR/client style mismatch on initial render.
+ * Hydration-safe, zero-black-screen reveal container.
+ *
+ * Content always renders at opacity: 1 so direct URL hash navigation
+ * (/#about, /#projects, /#contact), fast scrolling, and SSR crawlers
+ * never encounter invisible sections trapped at opacity: 0.
+ * When motion is enabled, a subtle GPU transform settles on mount without
+ * hiding text or blocking interaction.
  */
 export function Reveal({
   children,
   delay = 0,
-  duration = 0.45,
-  yOffset = 24,
+  duration = 0.35,
+  yOffset = 12,
   xOffset = 0,
   width = 'w-full',
   className = '',
@@ -33,38 +38,29 @@ export function Reveal({
     setMounted(true);
   }, []);
 
-  // During SSR and initial hydration pass, use consistent defaults
-  const shouldReduceMotion = mounted ? Boolean(prefersReduced) : false;
-
-  const variants = React.useMemo(
-    () => ({
-      hidden: {
-        opacity: 0,
-        y: shouldReduceMotion ? 0 : yOffset,
-        x: shouldReduceMotion ? 0 : xOffset,
-      },
-      visible: {
-        opacity: 1,
-        y: 0,
-        x: 0,
-      },
-    }),
-    [shouldReduceMotion, yOffset, xOffset],
-  );
+  const shouldReduceMotion = mounted ? Boolean(prefersReduced) : true;
 
   return (
     <motion.div
-      variants={variants}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, margin: '0px 0px -40px 0px' }}
+      initial={false}
+      whileInView={
+        shouldReduceMotion
+          ? undefined
+          : {
+              y: 0,
+              x: 0,
+            }
+      }
+      viewport={{ once: true, amount: 0.01 }}
       transition={{
         duration: shouldReduceMotion ? 0 : duration,
-        delay: shouldReduceMotion ? 0 : Math.min(delay, 0.3),
+        delay: shouldReduceMotion ? 0 : Math.min(delay, 0.2),
         ease: [0.22, 1, 0.36, 1],
       }}
       className={`${width} ${className}`.trim()}
-      style={{ willChange: 'transform, opacity' }}
+      style={{ opacity: 1, transform: `translate3d(0, 0, 0)`, willChange: shouldReduceMotion ? 'auto' : 'transform' }}
+      data-y-offset={yOffset}
+      data-x-offset={xOffset}
     >
       {children}
     </motion.div>

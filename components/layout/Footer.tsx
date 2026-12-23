@@ -17,7 +17,7 @@ export function Footer() {
             href="#home"
             className="font-heading font-bold text-lg text-foreground flex items-center gap-1.5"
           >
-            <span className="bg-[#39FF14] text-[#030503] w-6.5 h-6.5 rounded flex items-center justify-center font-extrabold text-xs shadow-[0_0_12px_#39FF14]">
+            <span className="bg-[#39FF14] text-[#030503] w-7 h-7 rounded flex items-center justify-center font-extrabold text-xs shadow-[0_0_12px_#39FF14]">
               SN
             </span>
             <span>
@@ -26,7 +26,7 @@ export function Footer() {
             </span>
           </Link>
           <p className="text-xs sm:text-sm text-muted-foreground max-w-xs">
-            Computer Science Engineering Student, Full Stack Developer, and AI Enthusiast.
+            B.E. Computer Science &amp; Engineering Student (2028) &middot; Full-Stack Software Engineer &amp; Applied AI Builder.
           </p>
         </div>
 
@@ -68,20 +68,18 @@ export function Footer() {
             <a
               href={siteConfig.links.email}
               className="text-muted-foreground hover:text-[#39FF14] transition-colors"
-              aria-label="Email Sri Nivas"
+              aria-label="Email Sriniwas Awasthi"
             >
               <Mail className="w-5 h-5" />
             </a>
           </div>
 
           {/* Signature & Copyright */}
-          <div className="flex flex-col items-center md:items-end gap-1.5 text-[10px] sm:text-xs text-muted-foreground font-mono">
-            <div className="flex items-center gap-1">
-              <span>Designed &amp; Engineered with</span>
-              <Heart className="w-3.5 h-3.5 text-[#39FF14] fill-[#39FF14]" />
-              <span>by Sriniwas</span>
-            </div>
-            <p suppressHydrationWarning>&copy; {currentYear} Sriniwas. All rights reserved.</p>
+          <div className="flex flex-col items-center md:items-end gap-1.5 text-xs text-muted-foreground font-mono">
+            <span>Sriniwas Awasthi &middot; Built with Next.js &amp; TypeScript</span>
+            <p className="text-xs text-muted-foreground font-mono" suppressHydrationWarning>
+              &copy; {currentYear} Sriniwas Awasthi. All rights reserved.
+            </p>
           </div>
         </div>
       </div>

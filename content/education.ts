@@ -18,7 +18,7 @@ export const educationInfo = {
   field: 'Computer Science & Engineering',
   institution: 'P.D.A College of Engineering',
   location: 'Kalaburagi, Karnataka',
-  duration: 'Undergraduate Program (Expected June 2028)',
+  duration: '3rd Year B.E. Program · 2024 – 2028 (Expected June 2028)',
 };
 
 /** Relevant coursework list displayed on the education card */

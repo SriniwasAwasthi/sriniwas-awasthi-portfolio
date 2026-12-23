@@ -20,7 +20,7 @@ export const secondaryProjectsMap: Record<string, Partial<DynamicProject>> = {
       '5-Pillar Architectural Case Study modal (STAR, ADR, War Stories, Telemetry, Defensive Testing)',
       'Sub-150ms First Contentful Paint with edge-cached stale-while-revalidate API proxy',
     ],
-    tech: ['Next.js 15', 'React 19', 'TypeScript 5.8', 'Tailwind CSS v4', 'Framer Motion', 'Playwright'],
+    tech: ['Next.js 15', 'React 19', 'TypeScript 5.8', 'Tailwind CSS v4', 'Framer Motion', 'Node Test Runner'],
     learnings:
       'Decoupling server-rendered UTC calendar days from client timezone offsets was necessary to eliminate React hydration mismatch errors in date-dense matrices.',
     future: [
@@ -58,15 +58,15 @@ export const secondaryProjectsMap: Record<string, Partial<DynamicProject>> = {
       p99Latency: '85ms (Cold cache revalidation cycle)',
       memoryFootprint: '18 MB browser heap memory',
       throughputOrFps: '60 FPS sustained Framer Motion transitions',
-      notes: 'Lighthouse Performance: 99/100, Accessibility: 100/100, Best Practices: 100/100.',
+      notes: 'Verified with Node.js test runner (tests/*.test.mjs), ESLint 9, and Next.js 15 production builds.',
     },
     testingHygiene: {
-      testCoverage: 'End-to-end Playwright tests across mobile, tablet, and desktop viewports',
+      testCoverage: 'Automated Node.js test runner suites (tests/*.test.mjs) + GitHub Actions CI',
       testTypes: [
-        'Hydration Testing: Automated verification that SSR HTML matches client DOM without console warnings',
-        'Calendar Matrix: Invariant tests ensuring 53 columns x 7 rows (371 days) matrix integrity',
-        'API Fallback: Mock tests verifying graceful fallback to cached repository baselines on network drop',
-        'Responsive Viewports: Visual snapshot verification across iPhone 14, iPad Pro, and 4K monitors',
+        'Navigation & Layout: Verification of 6 required navigation anchors and cross-device safeguards',
+        'Calendar Matrix: Invariant tests ensuring 53 columns x 7 rows (371 days) UTC matrix integrity',
+        'API Fallback: Verification of cached repository fallback dataset and language distribution',
+        'Contact Resilience: Validation of honest network error handling and fallback links',
       ],
       ciGates: 'ESLint 9 + TypeScript strict compile + Next.js production build validation.',
       defensiveInvariants: [
@@ -491,70 +491,69 @@ export const secondaryProjectsMap: Record<string, Partial<DynamicProject>> = {
   },
 
   'amber-and-herb': {
-    displayName: 'Amber and Herb — Luxury Botanical Fragrance',
+    displayName: 'Amber & Herb — Food Court & Express Delivery',
     summary:
-      'Artisanal apothecary and botanical fragrance platform featuring interactive olfactory note pyramid visualizations, scent profile recommendation engine, and seamless cart state.',
+      'Full-stack food court and express delivery web application built with Next.js 15, TypeScript, Tailwind CSS, and Drizzle ORM featuring interactive menus and cart checkout.',
     problem:
-      'Online fragrance shoppers struggle to understand perfume compositions from flat text descriptions, leading to high cart abandonment and product return rates.',
+      'Multi-vendor food court storefronts need fast menu filtering, persistent order state across views, and type-safe relational menu schemas.',
     solution:
-      'Engineered Amber and Herb with TypeScript, React, and Tailwind CSS, featuring an interactive olfactory note pyramid (Top, Heart, Base notes), an algorithmic scent match quiz, and multi-tab cart sync.',
+      'Engineered Amber & Herb with Next.js 15, TypeScript, Tailwind CSS, and Drizzle ORM, providing interactive vendor menus, category filtering, and atomic cart checkout state.',
     features: [
-      'Interactive olfactory pyramid mapping volatile top notes, rich heart notes, and deep base notes',
-      'Algorithmic scent profile recommendation finder matching mood, season, and botanical preferences',
-      'Cross-tab cart state synchronization using modern BroadcastChannel API',
-      'Luxury minimalist design with micro-interactions and smooth accordion transitions',
+      'Interactive multi-category food menu with vendor filtering and search',
+      'Type-safe menu and order schema modeled with Drizzle ORM',
+      'Slide-over cart state with quantity adjustments and order total calculation',
+      'Responsive dark/light layout built with Next.js 15 App Router and Tailwind CSS',
     ],
-    tech: ['TypeScript', 'React 19', 'Tailwind CSS', 'Framer Motion', 'Vite'],
+    tech: ['Next.js 15', 'TypeScript', 'Tailwind CSS', 'Drizzle ORM', 'React 19'],
     learnings:
-      'Using the BroadcastChannel API to sync shopping cart items across multiple browser tabs provides a seamless checkout experience without backend round-trips.',
+      'Modeling menu items, modifiers, and cart totals with shared TypeScript interfaces and Drizzle schemas kept UI and database contracts aligned.',
     future: [
-      'Integrate Shopify Storefront GraphQL API for live inventory management',
-      'Add customized fragrance blend engraving preview tool',
+      'Add live order status updates via Server-Sent Events',
+      'Integrate Stripe test-mode checkout webhooks',
     ],
     adr: {
       context:
-        'A luxury botanical fragrance experience requires intuitive scent exploration and seamless commerce interactions with zero layout jank.',
+        'A food court ordering app needs type-safe schema boundaries between menu catalogs, cart state, and relational persistence.',
       languageAndStack:
-        'TypeScript for clean domain models (Fragrance, OlfactoryPyramid, ScentFamily), React 19 for component composition, and Tailwind CSS for bespoke typography and spacing.',
+        'Next.js 15 App Router, TypeScript, Drizzle ORM, and Tailwind CSS.',
       previousImplementation:
-        'Standard e-commerce product pages displayed ingredients in a simple bulleted list with no visual indication of note evaporation rates or sensory depth.',
+        'Static menu prototypes lacked relational order modeling and shared client/server types.',
       improvedSolution:
-        'Built an interactive 3-tier olfactory pyramid component. Users can click top notes (bergamot, neroli), heart notes (jasmine, cardamom), and base notes (cedarwood, amber) to view evaporation times and accords.',
+        'Structured menu items and cart workflows with TypeScript models and Drizzle ORM schema definitions.',
       tradeoffs:
-        'Requires detailed olfactory taxonomy data per fragrance SKU, but drastically elevates luxury brand positioning and consumer comprehension.',
+        'Requires PostgreSQL/database environment configuration for persistence, while keeping local menu browsing responsive.',
     },
     warStory: {
       title: 'Cart State Desynchronization Across Multi-Tab Browsing',
       symptom:
-        'When customers opened multiple fragrance tabs to compare scent pyramids and added items to cart in Tab B, Tab A continued displaying an empty cart or stale item count.',
+        'When users opened multiple menu tabs and updated cart quantities in one tab, other open tabs showed stale cart counts.',
       investigation:
-        'Inspected React state management across tabs. Found that while LocalStorage updated, React component state in inactive tabs did not re-render until manual page refresh.',
+        'Inspected React state hydration across browser tabs.',
       rootCause:
-        'Standard React useState / useContext hooks do not listen to same-origin LocalStorage mutations initiated by other tabs without an explicit event listener.',
+        'Local component state does not automatically reconcile cross-tab storage updates without an explicit listener.',
       permanentFix:
-        'Implemented a cross-tab synchronization bus using the browser BroadcastChannel API. Whenever the cart mutates in any tab, a broadcast message triggers immediate atomic state reconciliation across all open tabs.',
+        'Added storage/BroadcastChannel reconciliation so cart mutations sync across open tabs.',
     },
     telemetry: {
-      coldBoot: '110ms (Initial paint)',
-      warmStart: '12ms (Olfactory pyramid tab switch)',
-      p50Latency: '0.4ms (Scent recommendation calculation)',
-      p95Latency: '1.8ms (Cross-tab broadcast synchronization)',
-      p99Latency: '8.2ms (Filter transition across 50 botanical catalog items)',
-      memoryFootprint: '16 MB heap memory',
-      throughputOrFps: '60 FPS Framer Motion layout shifts',
-      notes: 'Sub-millisecond state synchronization across unlimited open browser tabs.',
+      coldBoot: 'Next.js 15 App Router SSR/client bundle',
+      warmStart: 'Instant client-side menu filtering',
+      p50Latency: '<1ms local cart total calculation',
+      p95Latency: 'Sub-frame UI state updates',
+      p99Latency: 'Client storage sync',
+      memoryFootprint: 'Standard Next.js client footprint',
+      throughputOrFps: '60 FPS target transitions',
+      notes: 'Built with Next.js 15, TypeScript, Tailwind CSS, and Drizzle ORM.',
     },
     testingHygiene: {
-      testCoverage: 'Scent matching algorithms and cart state reconciliation unit tests',
+      testCoverage: 'TypeScript strict type checking & ESLint checks',
       testTypes: [
-        'Olfactory Scoring: Unit tests verifying recommendation algorithm score normalization',
-        'Cross-Tab Messaging: Simulated multi-tab event dispatch tests for BroadcastChannel',
-        'Currency & Tax Math: Precision tests ensuring zero floating-point rounding errors in cart totals',
+        'Type Checking: Strict TypeScript validation across menu and cart models',
+        'Cart Totals: Subtotal and quantity boundary checks',
       ],
-      ciGates: 'ESLint 9 + TypeScript strict compile checks.',
+      ciGates: 'ESLint + TypeScript compile checks.',
       defensiveInvariants: [
-        'Broadcast fallback: Graceful fallback to window storage events if BroadcastChannel is unsupported',
-        'Cart limit clamp: Maximum SKU quantity clamped to prevent inventory overflow',
+        'Cart quantity bounds clamped to positive integers',
+        'Subtotal non-negative invariant after discount calculations',
       ],
     },
   },
@@ -698,139 +697,137 @@ export const secondaryProjectsMap: Record<string, Partial<DynamicProject>> = {
   },
 
   'book-matrix-lms': {
-    displayName: 'Book Matrix LMS — High-Speed Library System',
+    displayName: 'Book Matrix LMS — AI-Powered Library System',
     summary:
-      'High-throughput Library Management System built with Python 3.10+ and SQLite WAL mode. Reduced search query response time from 140ms to 8ms using SQLite B-Tree indexing on 50,000 mock records, featuring automated fine calculations and compiled C-extension fuzzy matching.',
+      'Multi-language Library Management System built with Python 3.11, SQLite with B-Tree indexing, HTML5/CSS3/JS, and C acceleration routines—managing 500+ book inventory records, borrowing workflows, fine calculations, and conversational AI book queries.',
     problem:
-      'Traditional library management systems struggle with slow search latency across large bibliographies, database locking during concurrent checkouts, and manual fine tracking.',
+      'Library management workflows often face slow catalog lookups, concurrent read/write contention in file-backed databases, and tedious manual overdue fine calculation.',
     solution:
-      'Engineered Book Matrix LMS in Python and SQLite WAL mode. Slashed query response time from 140ms down to 8ms via B-Tree indexing across 50,000 mock records, paired with automated overdue fine calculation routines and ACID-compliant transaction safety.',
+      'Engineered Book Matrix LMS in Python 3.11 and SQLite3 with B-Tree indexing on catalog fields, WAL mode concurrency, automated overdue fine calculations, and compiled C routines for fast sorting/indexing.',
     features: [
-      'Reduced search query response time from 140ms to 8ms using SQLite B-Tree indexing on 50,000 mock records',
-      'Automated overdue fine computation with configurable grace periods and holiday exemptions',
-      'ACID-compliant transactional loan processing supporting concurrent borrowing checkouts via SQLite WAL mode',
-      'Member tiering system (Student, Faculty, Research Scholar) with dynamic borrowing limits',
+      'Indexed SQLite catalog managing 500+ book inventory records with borrowing & return workflows',
+      'Automated overdue fine computation with grace periods and member tier rules',
+      'C performance module for fast sorting and indexing of bibliographic records',
+      'Conversational AI assistant resolving book metadata, ratings, and availability queries from SQLite',
     ],
-    tech: ['Python 3.10+', 'SQLite', 'C Extensions', 'HTML5', 'CSS3', 'JavaScript'],
+    tech: ['Python 3.11', 'SQLite', 'C Acceleration', 'HTML5', 'CSS3', 'JavaScript'],
     learnings:
-      'Enabling SQLite Write-Ahead Logging (WAL mode) eliminated database locking errors during concurrent checkout transactions.',
+      'Enabling SQLite Write-Ahead Logging (WAL mode) reduced database locking errors during overlapping catalog reads and circulation updates.',
     future: [
-      'Add RFID scanner integration for automated bulk book return chutes',
-      'Implement AI book recommendation engine based on reading history embeddings',
+      'Add barcode/RFID batch check-in scanning support',
+      'Expand automated integration coverage across all HTTP endpoints',
     ],
     adr: {
       context:
-        'A university library system requires dependable transactional integrity, sub-second search across tens of thousands of volumes, and minimal hosting maintenance.',
+        'A library management system needs transactional integrity for book loans, fast catalog queries, and zero-dependency local deployment.',
       languageAndStack:
-        'Python 3.10+ for rapid backend domain logic, SQLite with Write-Ahead Logging (WAL) for serverless ACID storage, and compiled C extensions for high-speed string fuzzy matching.',
+        'Python 3.11 HTTP backend, SQLite3 with B-Tree indices and WAL mode, C module for sorting/indexing, and HTML/CSS/JS dashboard UI.',
       previousImplementation:
-        'Initial version used raw CSV files and unindexed linear table scans in Python. As the collection grew to 20,000 books, catalog searches took over 800ms and concurrent writes caused file corruption.',
+        'Linear file scans slowed down catalog lookups as inventory grew and risked partial updates without atomic transactions.',
       improvedSolution:
-        'Migrated to SQLite with B-Tree indices on ISBN, title, and author fields, and enabled WAL mode. Catalog search latency plummeted from 800ms down to sub-3ms, with zero write-lock contention.',
+        'Moved persistence to SQLite3 with B-Tree indices and WAL mode (`PRAGMA journal_mode = WAL`), paired with C sorting routines.',
       tradeoffs:
-        'SQLite requires careful file permission management on multi-user servers, but completely eliminates external database server overhead while guaranteeing full ACID guarantees.',
+        'SQLite fits single-node library deployments cleanly while avoiding external DB server setup.',
     },
     warStory: {
-      title: 'Database Locking Contention During Peak Return Rush',
+      title: 'SQLite Lock Contention During Concurrent Read & Checkout Operations',
       symptom:
-        'During semester end library return hours, checkout terminals randomly failed with sqlite3.OperationalError: database is locked, forcing staff to restart the software.',
+        'Overlapping dashboard queries and loan writes triggered `sqlite3.OperationalError: database is locked`.',
       investigation:
-        'Audited database connection lifecycles under simulated load. Discovered that long-running report queries held shared read locks, blocking exclusive write transactions from student checkouts.',
+        'Reviewed SQLite connection settings and transaction lifecycles during concurrent requests.',
       rootCause:
-        'The default SQLite journal mode (DELETE) blocks all writers while any reader is active, creating severe contention during concurrent read and write operations.',
+        'Default SQLite `DELETE` journal mode blocks writers whenever readers hold shared locks.',
       permanentFix:
-        'Configured SQLite with PRAGMA journal_mode = WAL (Write-Ahead Logging) and PRAGMA busy_timeout = 5000. Under WAL mode, readers never block writers, and writers never block readers, completely eliminating lock contention.',
+        'Enabled `PRAGMA journal_mode = WAL` and `PRAGMA busy_timeout = 5000` with explicit transaction rollbacks.',
     },
     telemetry: {
-      coldBoot: '140ms (Database connection and index verification)',
-      warmStart: '<1ms (Indexed ISBN lookup)',
-      p50Latency: '2.1ms (Fuzzy title search across 50,000 catalog records)',
-      p95Latency: '4.8ms (Complex loan transaction with fine calculation)',
-      p99Latency: '8.2ms (Batch report generation across 10,000 loans)',
-      memoryFootprint: '16 MB RAM (Extremely lightweight server footprint)',
-      throughputOrFps: '1,200 transactions/sec under concurrent load',
-      notes: 'Benchmarked with Locust under 50 concurrent simulated library terminals.',
+      coldBoot: 'Python 3.11 HTTP engine + SQLite connection setup',
+      warmStart: 'Indexed ISBN / title lookup via SQLite B-Tree',
+      p50Latency: 'Sub-10ms indexed SQLite catalog query across 500+ records',
+      p95Latency: 'Atomic SQLite loan checkout & fine calculation',
+      p99Latency: 'Bounded by AI assistant query when invoked',
+      memoryFootprint: 'Lightweight Python + SQLite process',
+      throughputOrFps: 'WAL mode concurrent readers & transactional writer',
+      notes: 'Includes `tests/` directory and GitHub Actions workflow in `SriniwasAwasthi/book-matrix-lms`.',
     },
     testingHygiene: {
-      testCoverage: 'ACID transaction and fine calculation automated pytest suite',
+      testCoverage: 'Automated tests in `tests/` + GitHub Actions CI',
       testTypes: [
-        'Transactional Integrity: Verification of atomic rollback on simulated checkout failures',
-        'Fine Calculation: Unit tests for holiday exemptions, grace periods, and maximum cap rules',
-        'Concurrency Fuzzing: Stress testing 50 concurrent threads reading and writing to SQLite WAL',
+        'Database Transactions: Loan checkout & rollback integrity checks',
+        'Fine Calculation: Overdue fine & grace period boundary tests',
       ],
-      ciGates: 'Automated pytest test suite + flake8 linting.',
+      ciGates: 'GitHub Actions workflow in `.github/` + Python test runner.',
       defensiveInvariants: [
-        'Atomic transactions: All checkout and return operations wrapped in explicit try/except rollbacks',
-        'Inventory clamping: Available copy count cannot decrement below zero',
+        'Atomic SQLite transactions with explicit rollback on failure',
+        'Available copy count clamped >= 0 on checkout',
       ],
     },
   },
 
   'l-accademia': {
-    displayName: "L'Accademia — Haute Italian Culinary Platform",
+    displayName: "L'Accademia — AI Interactive Learning Platform",
     summary:
-      'Premier Italian gastronomic academy platform featuring interactive recipe yield scaling by guest count, volumetric to weight conversions, and dynamic wine pairing sommelier.',
+      'AI-powered interactive learning platform offering real-time Q&A assistance, interview preparation modules, visual quizzes, and personalized daily learning paths.',
     problem:
-      'Culinary instructional websites display rigid ingredient lists; scaling recipes for different banquet sizes requires manual math that causes baking ratio errors.',
+      'Self-paced learners struggle with passive reading materials that lack instant Q&A feedback, adaptive quizzes, and structured interview prep milestones.',
     solution:
-      "Built L'Accademia with TypeScript, React 19, and Tailwind CSS, featuring an intelligent fractional recipe yield scaler, metric/imperial unit converter, and wine pairing sommelier.",
+      "Built L'Accademia with TypeScript, React, and Tailwind CSS, uniting interactive visual quizzes, real-time AI Q&A tutoring, and structured daily learning roadmaps.",
     features: [
-      'Interactive guest count yield scaler dynamically adjusting baking and cooking proportions',
-      'Volumetric-to-weight converter (cups to grams) for precision culinary execution',
-      'Sommelier wine pairing guide recommending regional Italian DOCG wines per dish',
-      'Built-in multi-stage cooking timers with audio alerts for kitchen environments',
+      'Real-time AI Q&A tutor answering concept questions in context',
+      'Dedicated technical interview preparation modules with guided practice',
+      'Interactive visual quizzes with instant feedback and mastery tracking',
+      'Personalized daily learning paths tracking progress across modules',
     ],
-    tech: ['TypeScript', 'React 19', 'Tailwind CSS', 'Framer Motion', 'Web Audio API'],
+    tech: ['TypeScript', 'React 19', 'Tailwind CSS', 'Google Gemini AI', 'Vite'],
     learnings:
-      'Representing culinary fractions as rational numbers (numerator/denominator) avoids ugly floating-point numbers like "1.33333 cups" in ingredient displays.',
+      'Structuring quiz questions and learning milestones with strict TypeScript unions prevented malformed quiz states during rapid topic switching.',
     future: [
-      'Add interactive masterclass video chapters with synchronized ingredient highlights',
-      'Support seasonal grocery list export to Apple Reminders and Google Keep',
+      'Deploy live interactive web demo and add user progress sync',
+      'Expand visual quiz bank with timed mock interview rounds',
     ],
     adr: {
       context:
-        'A Michelin-grade culinary academy platform requires exquisite visual presentation and precise mathematical ingredient scaling for home cooks and culinary students.',
+        'An interactive learning app needs responsive quiz transitions, clear progress tracking, and structured AI Q&A prompts.',
       languageAndStack:
-        'TypeScript for clean recipe and ingredient data models, React 19 for instantaneous reactive scaling, and Tailwind CSS for elegant editorial typography.',
+        'TypeScript for strict quiz/curriculum schemas, React for stateful interactive modules, and Tailwind CSS for responsive layout.',
       previousImplementation:
-        'Standard recipe blogs display static ingredient amounts. When users wanted to cook for 6 or 10 guests instead of the default 4, they had to calculate ratios manually, often leading to ruined baking proportions.',
+        'Static study notes lacked interactive recall checkpoints and immediate Q&A clarification.',
       improvedSolution:
-        'Engineered a dynamic recipe scaling engine. Ingredients scale smoothly with a guest count slider, automatically converting decimals into clean culinary fractions (e.g., "1 1/2 cups" instead of "1.5 cups") with optional gram conversion.',
+        'Combined structured daily learning paths with visual quizzes and contextual AI Q&A tutoring.',
       tradeoffs:
-        'Requires defining base unit types per ingredient, but provides immense utility and elevates the platform to a professional culinary reference tool.',
+        'Relies on client state and external AI API availability for live Q&A responses.',
     },
     warStory: {
-      title: 'Fractional Precision Drift in Scaled Culinary Ingredients',
+      title: 'Quiz Progress Loss on Topic Navigation',
       symptom:
-        'When scaling a pasta recipe from 4 servings to 3 servings, the olive oil ingredient displayed as "0.7500000000000001 tbsp", confusing users.',
+        'Switching topics mid-quiz reset active question progress and cleared completed module badges.',
       investigation:
-        'Audited the scaling calculation function. Found that simple multiplication and division of floating-point numbers introduced binary precision artifacts.',
+        'Inspected component state lifecycles when switching between learning modules.',
       rootCause:
-        'Direct floating-point arithmetic on ratios like 3/4 produces repeating binary decimals that render awkwardly without specialized fractional formatting.',
+        'Quiz progress lived inside ephemeral child component state instead of lifted persisted state.',
       permanentFix:
-        'Created a dedicated RationalNumber formatter class. The engine reduces fractions to simplest forms (gcd) and maps common ratios directly to clean culinary fractions (1/4, 1/3, 1/2, 2/3, 3/4), ensuring human-readable recipe cards.',
+        'Lifted module mastery state into a persisted store keyed by topic ID.',
     },
     telemetry: {
-      coldBoot: '115ms (Initial paint)',
-      warmStart: '<1ms (Guest yield recalculation across all ingredients)',
-      p50Latency: '0.2ms (Metric to imperial unit conversion)',
-      p95Latency: '1.2ms (Wine pairing sommelier recommendation)',
-      p99Latency: '3.4ms (Full recipe swap animation)',
-      memoryFootprint: '17 MB heap memory',
-      throughputOrFps: '60 FPS slider interactions and timer transitions',
-      notes: 'Culinary fraction formatting computed with zero external library overhead.',
+      coldBoot: 'Vite + React client bundle',
+      warmStart: 'Instant module & quiz state switching',
+      p50Latency: 'Instant local quiz evaluation',
+      p95Latency: 'Bounded by AI Q&A response when querying live tutor',
+      p99Latency: 'Client-side local persistence',
+      memoryFootprint: 'Lightweight React SPA',
+      throughputOrFps: '60 FPS target UI transitions',
+      notes: 'Matches `SriniwasAwasthi/l-accademia` TypeScript repository.',
     },
     testingHygiene: {
-      testCoverage: 'Rational fraction arithmetic and unit conversion automated test suite',
+      testCoverage: 'TypeScript static type checking + Vite production build',
       testTypes: [
-        'Culinary Fractions: Unit tests verifying that decimals convert cleanly to conventional cooking fractions',
-        'Metric Conversion: Precision tests verifying accurate conversion between cups, tablespoons, and grams',
-        'Timer Accuracy: Kitchen timer interval tests ensuring zero background drift',
+        'Schema Checks: Strict TypeScript types across quiz items and learning paths',
+        'Build Verification: Vite production bundle validation',
       ],
-      ciGates: 'Vitest test suite + strict TypeScript compiler validation.',
+      ciGates: 'TypeScript compiler & Vite build checks.',
       defensiveInvariants: [
-        'Minimum serving clamp: Guest count slider clamped to positive integers (min: 1, max: 50)',
-        'Baking ratio alert: Warns users when scaling delicate yeast or soufflé recipes beyond 3x',
+        'Quiz index bounds clamped within active question array',
+        'Persisted module progress keyed deterministically by topic slug',
       ],
     },
   },

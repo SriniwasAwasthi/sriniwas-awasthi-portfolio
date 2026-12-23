@@ -16,6 +16,7 @@ export function JourneyTimeline() {
   return (
     <section
       id="journey"
+      aria-labelledby="journey-heading"
       className="relative py-24 px-6 md:px-12 lg:px-24 border-t border-border/20 overflow-hidden"
     >
       <div className="max-w-7xl mx-auto">
@@ -26,7 +27,7 @@ export function JourneyTimeline() {
               08 // Engineering Journey
             </span>
             <div className="flex items-center gap-4">
-              <h2 className="text-3xl md:text-4xl font-heading font-extrabold tracking-tight">
+              <h2 id="journey-heading" className="text-3xl md:text-4xl font-heading font-extrabold tracking-tight">
                 Journey
               </h2>
               <div className="h-[1px] bg-[#39FF14]/20 flex-grow max-w-[200px] hidden sm:block" />
@@ -71,10 +72,10 @@ export function JourneyTimeline() {
                   >
                     {/* Header */}
                     <div className="flex items-center justify-between mb-3.5">
-                      <span className="text-[10px] font-mono font-bold tracking-widest uppercase text-muted-foreground">
+                      <span className="text-xs font-mono font-bold tracking-widest uppercase text-muted-foreground">
                         {node.stage}
                       </span>
-                      <span className="text-[10px] font-bold tracking-widest text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 px-2 py-0.5 rounded uppercase">
+                      <span className="text-xs font-bold tracking-widest text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 px-2 py-0.5 rounded uppercase">
                         Stage {idx + 1}
                       </span>
                     </div>
@@ -94,7 +95,7 @@ export function JourneyTimeline() {
                       {node.skills.map((s) => (
                         <span
                           key={s}
-                          className="text-[9px] font-semibold bg-[#39FF14]/10 text-[#39FF14] border border-[#39FF14]/30 px-2 py-0.5 rounded"
+                          className="text-xs font-semibold bg-[#39FF14]/10 text-[#39FF14] border border-[#39FF14]/30 px-2 py-0.5 rounded"
                         >
                           {s}
                         </span>

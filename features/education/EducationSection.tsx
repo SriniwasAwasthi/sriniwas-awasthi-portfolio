@@ -10,6 +10,7 @@ export function EducationSection() {
   return (
     <section
       id="education"
+      aria-labelledby="education-heading"
       className="relative py-24 px-6 md:px-12 lg:px-24 bg-card/10 border-t border-border/20 overflow-hidden"
     >
       <div className="max-w-7xl mx-auto">
@@ -20,7 +21,7 @@ export function EducationSection() {
               07 // Academic Journey
             </span>
             <div className="flex items-center gap-4">
-              <h2 className="text-3xl md:text-4xl font-heading font-extrabold tracking-tight">
+              <h2 id="education-heading" className="text-3xl md:text-4xl font-heading font-extrabold tracking-tight">
                 Education
               </h2>
               <div className="h-[1px] bg-border flex-grow max-w-[200px] hidden sm:block" />
@@ -42,11 +43,11 @@ export function EducationSection() {
                   </div>
                   <div className="space-y-3">
                     <div>
-                      <span className="text-[10px] font-mono font-bold tracking-wider uppercase text-primary">
+                      <span className="text-xs font-mono font-bold tracking-wider uppercase text-primary">
                         Bachelor of Engineering
                       </span>
                       <h3 className="text-lg md:text-xl font-heading font-bold text-foreground mt-0.5">
-                        Computer Science Engineering
+                        Computer Science &amp; Engineering
                       </h3>
                     </div>
 
@@ -109,7 +110,7 @@ export function EducationSection() {
                         <h4 className="text-xs sm:text-sm font-heading font-bold text-foreground">
                           {item.topic}
                         </h4>
-                        <p className="text-[10px] sm:text-xs text-muted-foreground font-mono mt-0.5">
+                        <p className="text-xs text-muted-foreground font-mono mt-0.5">
                           {item.status}
                         </p>
                       </div>

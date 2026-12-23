@@ -60,6 +60,7 @@ export interface Project {
   previewImage?: string;
   videoUrl?: string;
   videoDuration?: string;
+  captionsUrl?: string;
   adr?: ArchitectureDecisionRecord;
   warStory?: WarStory;
   telemetry?: TelemetryMatrix;

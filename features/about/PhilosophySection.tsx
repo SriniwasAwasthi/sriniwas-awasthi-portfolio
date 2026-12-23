@@ -26,7 +26,7 @@ export function PhilosophySection() {
       title: 'Measure Before Optimizing',
       icon: Award,
       content:
-        'Never guess performance bottlenecks. Profile CPU flamegraphs, measure network waterfalls, and benchmark tail latency (p95/p99) before changing a single line of code.',
+        'Never guess performance bottlenecks. Profile frame timings in Chrome DevTools, verify bundle outputs, and run automated test assertions before refactoring hot paths.',
     },
     {
       id: 'failure-modes',
@@ -40,6 +40,7 @@ export function PhilosophySection() {
   return (
     <section
       id="philosophy"
+      aria-labelledby="philosophy-heading"
       className="relative py-24 px-6 md:px-12 lg:px-24 bg-card/10 border-t border-border/20 overflow-hidden"
     >
       {/* Background glow */}
@@ -52,7 +53,7 @@ export function PhilosophySection() {
             <span className="text-xs font-bold tracking-widest text-[#39FF14] uppercase font-mono mb-2 neon-text-glow">
               09 // Beyond Code &amp; Philosophy
             </span>
-            <h2 className="text-3xl md:text-4xl font-heading font-extrabold tracking-tight">
+            <h2 id="philosophy-heading" className="text-3xl md:text-4xl font-heading font-extrabold tracking-tight">
               Personal Philosophy
             </h2>
             <p className="text-xs text-muted-foreground mt-2 font-mono">
@@ -92,7 +93,7 @@ export function PhilosophySection() {
                     </p>
                   </div>
                 </div>
-                <div className="pt-2 text-[11px] font-mono text-[#39FF14] opacity-80 flex items-center gap-1">
+                <div className="pt-2 text-xs font-mono text-[#39FF14] opacity-80 flex items-center gap-1">
                   <span>✦ Click or drag card to send to back</span>
                 </div>
               </div>

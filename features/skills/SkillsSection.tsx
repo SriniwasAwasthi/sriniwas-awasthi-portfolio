@@ -6,12 +6,8 @@ import { Reveal } from '@/components/animations/Reveal';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Code2,
-  Terminal,
-  Database,
-  GitBranch,
   Layers,
   ArrowUpRight,
-  Cpu,
   ShieldCheck,
   Check,
 } from 'lucide-react';
@@ -30,34 +26,34 @@ const skillCategories = [
     title: 'Core Languages',
     icon: Code2,
     description:
-      'Building with TypeScript, Java, C++, and SQL with strict typing, memory awareness, and idiomatic patterns.',
+      'Building with TypeScript, Python, Java, C/C++, and SQL across web apps, desktop AI tooling, and database systems.',
     skills: [
       {
-        name: 'Java',
+        name: 'TypeScript & JavaScript',
         category: 'languages',
-        description: 'Object-oriented systems, collections framework, and algorithmic optimization.',
-        proof: 'Core Paradigms & Algorithm Practice',
-        proofLink: 'https://github.com/SriniwasAwasthi/java-dsa-tracker',
-      },
-      {
-        name: 'TypeScript',
-        category: 'languages',
-        description: 'Strict type contracts, generics, discriminant unions, and runtime Zod validation.',
-        proof: 'Production Next.js 15 Architectures',
+        description: 'Strict TypeScript 5 contracts, React 19 interfaces, and modern ES6+ browser APIs.',
+        proof: 'Maison Noir & Portfolio',
         proofLink: 'https://github.com/SriniwasAwasthi/maison-noir-luxury-coffee',
       },
       {
-        name: 'C++ & C',
+        name: 'Python 3.10+',
         category: 'languages',
-        description: 'Algorithmic problem solving, pointer manipulation, and asymptotic efficiency.',
-        proof: 'LeetCode & Problem-Solving Practice',
-        proofLink: 'https://github.com/SriniwasAwasthi/java-dsa-tracker',
+        description: 'Async desktop daemons, PyQt6 GUIs, numpy/scipy DSP filtering, and unittest suites.',
+        proof: 'Gemini Flow (100+ Tests)',
+        proofLink: 'https://github.com/SriniwasAwasthi/gemini-flow',
       },
       {
-        name: 'SQL',
+        name: 'Java & C++ (DSA)',
         category: 'languages',
-        description: 'Relational schemas, foreign key cascades, complex joins, and B-tree indexing.',
-        proof: 'Indexed SQLite & Relational Models',
+        description: 'Object-oriented systems, Collections, and algorithmic problem solving in Trees, Graphs & DP.',
+        proof: 'Coursework & GitHub Repos',
+        proofLink: 'https://github.com/SriniwasAwasthi',
+      },
+      {
+        name: 'SQL & C Extensions',
+        category: 'languages',
+        description: 'Normalized relational schemas, SQLite B-tree indexing, and C acceleration modules.',
+        proof: 'Book Matrix LMS (SQLite)',
         proofLink: 'https://github.com/SriniwasAwasthi/book-matrix-lms',
       },
     ] as VerifiedSkill[],
@@ -67,34 +63,34 @@ const skillCategories = [
     title: 'Web & Systems Architecture',
     icon: Layers,
     description:
-      'Modern web application engineering, concurrent client states, and low-latency audio processing.',
+      'Modern web application engineering, desktop UI integration, and real-time audio/canvas pipelines.',
     skills: [
       {
         name: 'Next.js 15 & React 19',
         category: 'systems-web',
-        description: 'App Router architecture, server/client boundaries, SSR/SSG, and concurrent mode.',
-        proof: 'Multi-SKU High-Fidelity Platforms',
-        proofLink: 'https://github.com/SriniwasAwasthi/maison-noir-luxury-coffee',
+        description: 'App Router architecture, server/client boundaries, API routes, and responsive UI.',
+        proof: 'Portfolio & Amber & Herb',
+        proofLink: 'https://github.com/SriniwasAwasthi/amber-and-herb',
       },
       {
-        name: 'Web Audio API & DSP',
+        name: 'Audio DSP & Web Audio API',
         category: 'systems-web',
-        description: 'Procedural sound synthesis, audio node graphs, and Python digital frequency filtering.',
-        proof: '<420ms Streaming Latency Pipeline',
+        description: 'Procedural Web Audio synthesis and Python 85 Hz Butterworth acoustic noise filtering.',
+        proof: 'Gemini Flow & Maison Noir',
         proofLink: 'https://github.com/SriniwasAwasthi/gemini-flow',
       },
       {
         name: 'Tailwind CSS v4',
         category: 'systems-web',
-        description: 'Zero-runtime styling tokens, responsive grids, and dark-mode neon design systems.',
-        proof: 'Production v4 Token Architecture',
-        proofLink: 'https://github.com/SriniwasAwasthi/maison-noir-luxury-coffee',
+        description: 'Design token styling, responsive breakpoints, and dark-mode accessible UI.',
+        proof: 'Maison Noir & Portfolio',
+        proofLink: 'https://github.com/SriniwasAwasthi/sriniwas-awasthi-portfolio',
       },
       {
-        name: 'Canvas & 3D WebGL',
+        name: 'Canvas2D & 3D WebGL',
         category: 'systems-web',
-        description: 'GPU-desynchronized canvas rendering, 150-frame flythrough engines, and Three.js.',
-        proof: '60 FPS Canvas Flythrough Engine',
+        description: '150-frame Canvas2D sequence scrubbing and interactive Three.js product views.',
+        proof: 'Solaria & Kixtra Studio',
         proofLink: 'https://github.com/SriniwasAwasthi/solaria-luxury-estates',
       },
     ] as VerifiedSkill[],
@@ -104,34 +100,34 @@ const skillCategories = [
     title: 'Software Quality & Tooling',
     icon: ShieldCheck,
     description:
-      'Production engineering discipline: automated testing suites, CI/CD pipelines, and defensive coding.',
+      'Automated testing suites, static analysis, GitHub Actions CI workflows, and disciplined Git hygiene.',
     skills: [
       {
         name: 'Automated Testing',
         category: 'quality-tooling',
-        description: 'Node Test Runner, Vitest unit tests, and regression prevention suites.',
-        proof: 'Automated Test Suites in CI',
-        proofLink: 'https://github.com/SriniwasAwasthi/portfolio',
+        description: 'Node Test Runner (node --test) and Python unittest verification suites.',
+        proof: 'Gemini Flow & Portfolio',
+        proofLink: 'https://github.com/SriniwasAwasthi/sriniwas-awasthi-portfolio',
       },
       {
         name: 'GitHub Actions CI/CD',
         category: 'quality-tooling',
-        description: 'Automated build matrices, typechecking, linting gates, and continuous delivery.',
-        proof: 'Automated Pre-Merge Quality Gates',
-        proofLink: 'https://github.com/SriniwasAwasthi',
-      },
-      {
-        name: 'Type-Safe Validation (Zod)',
-        category: 'quality-tooling',
-        description: 'Defensive schema boundaries verifying API payloads and external inputs.',
-        proof: 'Structured JSON RPC Contracts',
+        description: 'Automated build checks, linting gates, and Netlify continuous deployment.',
+        proof: 'CI Workflows on GitHub',
         proofLink: 'https://github.com/SriniwasAwasthi/java-dsa-tracker',
       },
       {
-        name: 'Git & Linux CLI',
+        name: 'SM-2 & AI Prompt Schemas',
         category: 'quality-tooling',
-        description: 'Branch protection, interactive rebasing, atomic commits, and shell scripting.',
-        proof: 'Clean Commit & PR History',
+        description: 'Unit-tested SuperMemo SM-2 scheduling and structured Gemini AI review flows.',
+        proof: 'Java DSA Tracker (TS)',
+        proofLink: 'https://github.com/SriniwasAwasthi/java-dsa-tracker',
+      },
+      {
+        name: 'Git, Husky & Linters',
+        category: 'quality-tooling',
+        description: 'ESLint 9, Oxlint, Prettier, Husky pre-commit hooks, and clean Git history.',
+        proof: 'Public GitHub Profile',
         proofLink: 'https://github.com/SriniwasAwasthi',
       },
     ] as VerifiedSkill[],
@@ -149,6 +145,7 @@ export function SkillsSection() {
   return (
     <section
       id="skills"
+      aria-labelledby="skills-heading"
       className="relative py-24 px-6 md:px-12 lg:px-24 border-t border-border/20 overflow-hidden"
     >
       <div className="max-w-7xl mx-auto">
@@ -159,59 +156,14 @@ export function SkillsSection() {
               02 // Technical Competencies
             </span>
             <div className="flex items-center gap-4">
-              <h2 className="text-3xl md:text-4xl font-heading font-extrabold tracking-tight">
+              <h2 id="skills-heading" className="text-3xl md:text-4xl font-heading font-extrabold tracking-tight">
                 Verified Technical Skills
               </h2>
               <div className="h-[1px] bg-[#39FF14]/20 flex-grow max-w-[200px] hidden sm:block" />
             </div>
             <p className="text-sm text-muted-foreground mt-3 max-w-2xl">
-              Concrete technical competencies backed by code repositories, algorithmic benchmarks, and automated CI verification—not self-certified labels.
+              Core languages, systems architecture, and testing tools mapped directly to public GitHub repositories.
             </p>
-          </div>
-        </Reveal>
-
-        {/* Algorithmic Problem Solving Benchmark Banner (Mandate 7) */}
-        <Reveal delay={0.15}>
-          <div className="mb-12 p-6 md:p-8 rounded-2xl border-2 border-[#39FF14]/40 bg-[#060806]/90 backdrop-blur-md shadow-[0_0_30px_rgba(57,255,20,0.1)] relative overflow-hidden">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#39FF14]/15 border border-[#39FF14]/40 text-[#39FF14] font-mono text-xs font-bold">
-                    ALGORITHMIC ANCHOR
-                  </span>
-                  <span className="text-xs text-muted-foreground font-mono">
-                    Competitive Programming &amp; DSA
-                  </span>
-                </div>
-                <h3 className="text-xl md:text-2xl font-heading font-extrabold text-foreground">
-                  Algorithmic Foundations in Java &amp; C++
-                </h3>
-                <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl leading-relaxed">
-                  Daily focus on optimal time &amp; space complexities across <strong className="text-foreground">Trees, Graphs (BFS/DFS, Dijkstra), Dynamic Programming, Heaps, and Binary Search</strong>.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 sm:gap-4 shrink-0">
-                <a
-                  href="https://github.com/SriniwasAwasthi/java-dsa-tracker"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-5 py-2.5 rounded-full bg-[#39FF14] text-[#030503] font-bold text-xs shadow-[0_0_20px_rgba(57,255,20,0.4)] hover:shadow-[0_0_30px_rgba(57,255,20,0.6)] hover:bg-[#7CFF6B] transition-all flex items-center gap-1.5"
-                >
-                  Inspect DSA Tracker
-                  <ArrowUpRight className="w-4 h-4" />
-                </a>
-                <a
-                  href="https://github.com/SriniwasAwasthi"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-5 py-2.5 rounded-full border border-[#39FF14]/30 hover:border-[#39FF14] text-xs font-semibold text-foreground hover:text-[#39FF14] transition-all flex items-center gap-1.5"
-                >
-                  GitHub Profile
-                  <ArrowUpRight className="w-4 h-4" />
-                </a>
-              </div>
-            </div>
           </div>
         </Reveal>
 
@@ -219,6 +171,7 @@ export function SkillsSection() {
         <Reveal delay={0.2}>
           <div className="flex flex-wrap gap-2.5 mb-10">
             <button
+              type="button"
               onClick={() => setActiveCategory('all')}
               className={cn(
                 'relative px-5 py-2 rounded-full text-xs font-bold tracking-wide border transition-all duration-300 cursor-pointer select-none',
@@ -231,6 +184,7 @@ export function SkillsSection() {
             </button>
             {skillCategories.map((cat) => (
               <button
+                type="button"
                 key={cat.id}
                 onClick={() => setActiveCategory(cat.id)}
                 className={cn(
@@ -256,7 +210,7 @@ export function SkillsSection() {
                 <motion.div
                   key={cat.id}
                   layout
-                  initial={{ opacity: 0, scale: 0.98, y: 15 }}
+                  initial={false}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.98, y: -15 }}
                   transition={{ duration: 0.35, ease: 'easeInOut' }}
@@ -272,8 +226,8 @@ export function SkillsSection() {
                     {cat.description}
                   </p>
 
-                  {/* Skills Grid */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                  {/* Skills Grid — 2 columns on md/lg, 4 on xl so Evidence links never truncate */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
                     {cat.skills.map((skill) => {
                       return (
                         <div
@@ -281,34 +235,31 @@ export function SkillsSection() {
                           className="flex flex-col justify-between p-5 rounded-xl border border-[#39FF14]/20 bg-[#090B09]/80 transition-all duration-300 hover:border-[#39FF14]/60 hover:bg-[#060806] hover:-translate-y-0.5 hover:shadow-[0_0_25px_rgba(57,255,20,0.15)] group"
                         >
                           <div>
-                            {/* Skill Header */}
                             <div className="flex items-start justify-between gap-2 mb-2">
                               <h4 className="font-heading font-bold text-sm text-foreground group-hover:text-[#39FF14] transition-colors">
                                 {skill.name}
                               </h4>
                             </div>
-                            {/* Description */}
                             <p className="text-xs text-muted-foreground leading-relaxed mb-4">
                               {skill.description}
                             </p>
                           </div>
 
-                          {/* Concrete Evidence Proof Line (Replaced Competency Verified) */}
                           <div className="pt-3 border-t border-[#39FF14]/15">
                             {skill.proofLink ? (
                               <a
                                 href={skill.proofLink}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex items-center justify-between text-[11px] font-mono text-[#39FF14] hover:underline"
+                                className="flex items-center justify-between gap-2 text-xs font-mono text-[#39FF14] hover:underline"
                               >
-                                <span className="truncate pr-1">Evidence: {skill.proof}</span>
+                                <span className="leading-snug">Evidence: {skill.proof}</span>
                                 <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
                               </a>
                             ) : (
-                              <div className="flex items-center gap-1 text-[11px] font-mono text-[#39FF14]">
+                              <div className="flex items-center gap-1.5 text-xs font-mono text-[#39FF14]">
                                 <Check className="w-3 h-3 text-[#39FF14] shrink-0" />
-                                <span className="truncate">Evidence: {skill.proof}</span>
+                                <span className="leading-snug">Evidence: {skill.proof}</span>
                               </div>
                             )}
                           </div>

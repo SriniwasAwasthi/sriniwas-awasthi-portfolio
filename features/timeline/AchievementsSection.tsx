@@ -31,6 +31,7 @@ export function AchievementsSection() {
   return (
     <section
       id="achievements"
+      aria-labelledby="achievements-heading"
       className="relative py-24 px-6 md:px-12 lg:px-24 border-t border-border/20 overflow-hidden"
     >
       <div className="max-w-7xl mx-auto">
@@ -41,7 +42,7 @@ export function AchievementsSection() {
               06 // Milestones &amp; Honors
             </span>
             <div className="flex items-center gap-4">
-              <h2 className="text-3xl md:text-4xl font-heading font-extrabold tracking-tight">
+              <h2 id="achievements-heading" className="text-3xl md:text-4xl font-heading font-extrabold tracking-tight">
                 Achievements
               </h2>
               <div className="h-[1px] bg-border flex-grow max-w-[200px] hidden sm:block" />
@@ -62,7 +63,7 @@ export function AchievementsSection() {
                     </div>
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-[10px] font-bold tracking-wider uppercase text-primary bg-primary/5 dark:bg-primary/10 px-2 py-0.5 rounded">
+                        <span className="text-xs font-bold tracking-wider uppercase text-primary bg-primary/5 dark:bg-primary/10 px-2 py-0.5 rounded">
                           {item.category}
                         </span>
                         <span className="text-xs font-mono text-muted-foreground">{item.date}</span>

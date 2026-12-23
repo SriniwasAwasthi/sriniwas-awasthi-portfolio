@@ -187,7 +187,16 @@ export default function Stack({
           >
             <motion.div
               className="card"
+              role={shouldEnableClick ? 'button' : undefined}
+              tabIndex={shouldEnableClick ? 0 : undefined}
+              aria-label={shouldEnableClick ? 'Cycle philosophy card to back' : undefined}
               onClick={() => shouldEnableClick && sendToBack(card.id)}
+              onKeyDown={(e) => {
+                if (shouldEnableClick && (e.key === 'Enter' || e.key === ' ')) {
+                  e.preventDefault();
+                  sendToBack(card.id);
+                }
+              }}
               animate={{
                 rotateZ: (stack.length - index - 1) * 4 + randomRotate,
                 scale: 1 + index * 0.06 - stack.length * 0.06,

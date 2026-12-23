@@ -331,6 +331,15 @@ export default function DecryptedText({
   /* View Observer */
   useEffect(() => {
     if (animateOn !== 'view' && animateOn !== 'inViewHover') return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      setDisplayText(text);
+      setIsDecrypted(true);
+      setHasAnimated(true);
+      return;
+    }
 
     const observerCallback = (entries: IntersectionObserverEntry[]) => {
       entries.forEach((entry) => {

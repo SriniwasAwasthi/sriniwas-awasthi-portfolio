@@ -63,7 +63,7 @@ export function ProjectVideoPlayer({
       )}
     >
       {/* 1080p Full HD Badge */}
-      <div className="absolute top-3 left-3 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#060806]/90 border border-[#39FF14]/40 backdrop-blur-md text-[10px] font-mono font-semibold text-[#39FF14] pointer-events-none shadow-[0_0_15px_rgba(57,255,20,0.2)]">
+      <div className="absolute top-3 left-3 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#060806]/90 border border-[#39FF14]/40 backdrop-blur-md text-xs font-mono font-semibold text-[#39FF14] pointer-events-none shadow-[0_0_15px_rgba(57,255,20,0.2)]">
         <span className="w-1.5 h-1.5 rounded-full bg-[#39FF14] animate-pulse" />
         <span>1080p Full HD</span>
         {project.videoDuration && (
@@ -74,6 +74,7 @@ export function ProjectVideoPlayer({
       {/* Expand to Cinema Mode Button */}
       {onOpenCinema && (
         <button
+          type="button"
           onClick={(e) => {
             e.stopPropagation();
             onOpenCinema(project);
@@ -99,7 +100,17 @@ export function ProjectVideoPlayer({
           onPause={() => setIsPlaying(false)}
           onEnded={() => setIsPlaying(false)}
           className="w-full h-full object-contain"
-        />
+        >
+          {project.captionsUrl && (
+            <track
+              kind="captions"
+              src={project.captionsUrl}
+              srcLang="en"
+              label="English"
+              default
+            />
+          )}
+        </video>
 
         {/* Custom Neon Play Overlay when Paused */}
         {!isPlaying && (
@@ -119,7 +130,7 @@ export function ProjectVideoPlayer({
               <span className="text-xs sm:text-sm font-heading font-extrabold text-white tracking-wide drop-shadow-md block">
                 Watch High-Definition Walkthrough
               </span>
-              <span className="text-[11px] font-mono text-[#39FF14] flex items-center justify-center gap-1 mt-1 drop-shadow-sm">
+              <span className="text-xs font-mono text-[#39FF14] flex items-center justify-center gap-1 mt-1 drop-shadow-sm">
                 <Zap className="w-3 h-3 fill-[#39FF14]" />
                 Click to Play Full 1080p Video
               </span>

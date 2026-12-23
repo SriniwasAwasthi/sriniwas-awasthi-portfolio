@@ -1,0 +1,7 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:15.000
+Gemini Flow desktop voice dictation walkthrough: PyQt6 floating HUD, hotkey capture, and acoustic DSP filtering.
+
+00:00:15.000 --> 00:05:31.000
+Demonstrates hybrid Groq Whisper, Google Gemini Flash, and offline Faster-Whisper / Ollama Qwen 3 routing with Win32 cursor auto-typing.

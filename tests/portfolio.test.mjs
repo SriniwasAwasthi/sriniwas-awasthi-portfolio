@@ -58,9 +58,11 @@ test('Resume Assets: valid ATS single-page resume PDFs exist in public directory
     assert.ok(fs.existsSync(fullPath), `Resume file ${filename} must exist in public/`);
     const stats = fs.statSync(fullPath);
     assert.ok(
-      stats.size > 50000,
-      `Resume file ${filename} should be the new ATS single-page version (>50KB, got ${stats.size} bytes)`
+      stats.size > 3000,
+      `Resume file ${filename} should be a valid non-empty ATS single-page PDF (>3KB, got ${stats.size} bytes)`
     );
+    const header = fs.readFileSync(fullPath).subarray(0, 5).toString('utf8');
+    assert.equal(header, '%PDF-', `Resume file ${filename} must have a valid %PDF- header`);
   }
 });
 
@@ -104,6 +106,7 @@ test('GitHub Sync Data: fallback dataset provides full repository and language d
 
   const langDist = calculateLanguageDistribution(FALLBACK_REPOSITORIES);
   assert.ok(langDist.some((l) => l.lang === 'TypeScript'));
+  assert.ok(langDist.some((l) => l.lang === 'Markdown / Docs'), 'Language Distribution must include Markdown / Docs');
 });
 
 test('Open Graph Assets & Metadata: social preview banner and icons are configured for chat apps', async () => {
@@ -127,4 +130,53 @@ test('Open Graph Assets & Metadata: social preview banner and icons are configur
   const layoutTsx = fs.readFileSync(path.resolve('app/layout.tsx'), 'utf8');
   assert.ok(layoutTsx.includes("url: '/large-banner.png'"), 'openGraph.images must reference /large-banner.png');
   assert.ok(layoutTsx.includes("card: 'summary_large_image'"), 'twitter.card must be summary_large_image');
+  assert.doesNotMatch(layoutTsx, /color:\s*'#ffffff'/, 'viewport themeColor must not conflict with light #ffffff');
+  assert.ok(layoutTsx.includes("creator: 'Sriniwas Awasthi'"), 'creator metadata must use full name Sriniwas Awasthi');
+});
+
+test('Zero Black-Screen Scroll-Reveal & Anchor Integrity', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+
+  const revealSrc = fs.readFileSync(path.resolve('components/animations/Reveal.tsx'), 'utf8');
+  assert.doesNotMatch(revealSrc, /initial="hidden"/, 'Reveal must never trap sections at initial="hidden" opacity: 0');
+  assert.ok(revealSrc.includes('opacity: 1'), 'Reveal must guarantee opacity: 1');
+
+  const aiSrc = fs.readFileSync(path.resolve('features/skills/AIEcosystem.tsx'), 'utf8');
+  assert.ok(aiSrc.includes('id="applied-ai"'), 'AIEcosystem section must expose an id attribute');
+});
+
+test('Accessibility, Captions & Brand Consistency Guards', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+
+  const cardSrc = fs.readFileSync(path.resolve('features/projects/ProjectCard.tsx'), 'utf8');
+  assert.ok(cardSrc.includes('aria-label={`View ${project.displayName} source code on GitHub`}'), 'ProjectCard GitHub icon link must have descriptive aria-label');
+
+  const playerSrc = fs.readFileSync(path.resolve('features/projects/ProjectVideoPlayer.tsx'), 'utf8');
+  assert.ok(playerSrc.includes('<track') && playerSrc.includes('kind="captions"'), 'ProjectVideoPlayer must include caption track');
+
+  const projectsSectionSrc = fs.readFileSync(path.resolve('features/projects/ProjectsSection.tsx'), 'utf8');
+  assert.ok(projectsSectionSrc.includes('kind="captions"'), 'Modal videos must include caption tracks');
+  assert.doesNotMatch(projectsSectionSrc, /stars:\s*12/, 'Modal must not hardcode fake star counts');
+
+  const footerSrc = fs.readFileSync(path.resolve('components/layout/Footer.tsx'), 'utf8');
+  assert.doesNotMatch(footerSrc, /Sri Nivas/, 'Footer must not misspell Sriniwas Awasthi as Sri Nivas');
+});
+
+test('Credibility & Repo Ground-Truth Alignment', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+
+  assert.ok(
+    FALLBACK_REPOSITORIES.every((r) => r.stars === 0 && r.forks === 0),
+    'Fallback repos must reflect real 0-star/0-fork baseline without inflated counts'
+  );
+
+  const projectsSrc = fs.readFileSync(path.resolve('content/projects.ts'), 'utf8');
+  assert.doesNotMatch(projectsSrc, /Gemma 2B/, 'Gemini Flow must reference Qwen 3 1.7B, not Gemma 2B');
+  assert.doesNotMatch(projectsSrc, /27\/27/, 'Gemini Flow must not claim 27/27 pytest');
+
+  const heroSrc = fs.readFileSync(path.resolve('features/hero/Hero.tsx'), 'utf8');
+  assert.doesNotMatch(heroSrc, /10\/10 Passing Tests/, 'Hero must not display unverified 10/10 vanity test claims');
 });

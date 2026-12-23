@@ -50,6 +50,7 @@ export interface GitHubSyncData {
 
 export const GITHUB_USERNAME = 'SriniwasAwasthi';
 export const TARGET_TOTAL_CONTRIBUTIONS = 329;
+export const TARGET_PUBLIC_REPOS = 19;
 
 export const langColors: Record<string, string> = {
   TypeScript: 'bg-blue-500',
@@ -79,7 +80,7 @@ export const langHexColors: Record<string, string> = {
   Other: '#94a3b8',
 };
 
-// Known active contribution baseline across 2025-2026 ensuring exactly 329 contributions
+// Known active contribution baseline across 2025-2026 ensuring minimum verified baseline
 export const KNOWN_ACTIVE_CONTRIBUTIONS: Record<string, number> = {
   '2025-10-18': 1,
   '2026-04-27': 2,
@@ -119,13 +120,25 @@ export const KNOWN_ACTIVE_CONTRIBUTIONS: Record<string, number> = {
 
 export const FALLBACK_REPOSITORIES: DisplayRepo[] = [
   {
+    name: 'SriniwasAwasthi',
+    displayName: 'Sriniwas Awasthi (Profile Docs)',
+    description:
+      'Personal GitHub profile README for Sriniwas Awasthi — Computer Science & Software Engineering Student.',
+    language: 'Markdown / Docs',
+    langColor: 'bg-cyan-400',
+    stars: 0,
+    forks: 0,
+    updated: 'Updated recently',
+    url: 'https://github.com/SriniwasAwasthi/SriniwasAwasthi',
+  },
+  {
     name: 'sriniwas-awasthi-portfolio',
     displayName: 'Sriniwas Awasthi Portfolio',
     description:
       'Personal showcase website built with Next.js 15, TypeScript, Tailwind CSS v4, Framer Motion, and live GitHub API integration.',
     language: 'TypeScript',
     langColor: 'bg-blue-500',
-    stars: 1,
+    stars: 0,
     forks: 0,
     updated: 'Updated recently',
     url: 'https://github.com/SriniwasAwasthi/sriniwas-awasthi-portfolio',
@@ -134,11 +147,11 @@ export const FALLBACK_REPOSITORIES: DisplayRepo[] = [
     name: 'java-dsa-tracker',
     displayName: 'Java & DSA Tracker',
     description:
-      'Master Java & DSA for coding interviews with an adaptive AI study planner, spaced repetition memory engine, and 5-in-1 Gemini AI mentor.',
+      'Adaptive AI-driven DSA study planner featuring SuperMemo SM-2 spaced repetition scheduling and Google Gemini AI code mentorship.',
     language: 'TypeScript',
     langColor: 'bg-blue-500',
-    stars: 10,
-    forks: 2,
+    stars: 0,
+    forks: 0,
     updated: 'Updated recently',
     url: 'https://github.com/SriniwasAwasthi/java-dsa-tracker',
   },
@@ -146,10 +159,10 @@ export const FALLBACK_REPOSITORIES: DisplayRepo[] = [
     name: 'aurelia-coffee-sanctuary',
     displayName: 'Aurelia Coffee Sanctuary',
     description:
-      'Modern interactive coffee sanctuary web application with bespoke UI, beverage customized builder, and rich ambient audio.',
+      'Interactive specialty coffee web application featuring sensory flavor radars, a 3-bean cupping flight builder, and ambient Web Audio.',
     language: 'JavaScript',
     langColor: 'bg-yellow-400',
-    stars: 2,
+    stars: 0,
     forks: 0,
     updated: 'Updated recently',
     url: 'https://github.com/SriniwasAwasthi/aurelia-coffee-sanctuary',
@@ -158,109 +171,109 @@ export const FALLBACK_REPOSITORIES: DisplayRepo[] = [
     name: 'gemini-flow',
     displayName: 'Gemini Flow AI Engine',
     description:
-      'Full-stack AI automation orchestrator with dynamic prompt chaining, streaming responses, and multimodal intelligence workflows.',
+      'Privacy-first Windows voice dictation and prompt assistant with Groq Whisper, Google Gemini Flash, offline Faster-Whisper, and Ollama Qwen 3.',
     language: 'Python',
     langColor: 'bg-emerald-500',
-    stars: 5,
-    forks: 1,
+    stars: 0,
+    forks: 0,
     updated: 'Updated recently',
     url: 'https://github.com/SriniwasAwasthi/gemini-flow',
   },
   {
-    name: 'E-commerce-Meridian-Living-',
+    name: 'meridian-living-ecommerce',
     displayName: 'Meridian Living (E-commerce)',
     description:
-      'Online luxury shopping website for smart home devices, desk setups, home decor, wellness, and gifts with 90 items and interactive room scenes.',
+      'Smart home tech and interior decor e-commerce platform featuring 90+ products, interactive room scenes, and bundle builders.',
     language: 'TypeScript',
     langColor: 'bg-blue-500',
-    stars: 12,
-    forks: 2,
+    stars: 0,
+    forks: 0,
     updated: 'Updated recently',
-    url: 'https://github.com/SriniwasAwasthi/E-commerce-Meridian-Living-',
+    url: 'https://github.com/SriniwasAwasthi/meridian-living-ecommerce',
   },
   {
-    name: 'Engineering-Student-Assistant',
+    name: 'engineering-student-assistant',
     displayName: 'Engineering Student Assistant',
     description:
-      'All-in-one dashboard for engineering students: manage studies, track attendance, calculate GPA, organize exams, and practice coding.',
+      'All-in-one productivity dashboard for engineering students: study organization, attendance tracking, GPA calculation, and exam planning.',
     language: 'TypeScript',
     langColor: 'bg-blue-500',
-    stars: 8,
-    forks: 1,
+    stars: 0,
+    forks: 0,
     updated: 'Updated recently',
-    url: 'https://github.com/SriniwasAwasthi/Engineering-Student-Assistant',
+    url: 'https://github.com/SriniwasAwasthi/engineering-student-assistant',
   },
   {
-    name: 'THINKR_AI',
+    name: 'thinkr-ai',
     displayName: 'THINKR AI Study Assistant',
     description:
-      'Autonomous study schedule builder and AI chat assistant that breaks down complex learning goals into step-by-step roadmaps.',
+      'Autonomous study schedule generator and AI chat assistant that breaks down complex learning goals into step-by-step roadmaps.',
     language: 'HTML',
     langColor: 'bg-rose-500',
-    stars: 14,
-    forks: 3,
+    stars: 0,
+    forks: 0,
     updated: 'Updated recently',
-    url: 'https://github.com/SriniwasAwasthi/THINKR_AI',
+    url: 'https://github.com/SriniwasAwasthi/thinkr-ai',
   },
   {
-    name: '-stellar-assault-space-shooter',
+    name: 'stellar-assault-space-shooter',
     displayName: 'Stellar Assault Space Shooter',
     description:
-      'Browser space shooter arcade game with delta-time physics engine, alien invasion waves, upgrade shop, and giant boss fights.',
+      '2D browser space shooter arcade game with weapon upgrade trees, boss battles, and 60 FPS Canvas2D gameplay.',
     language: 'TypeScript',
     langColor: 'bg-blue-500',
-    stars: 9,
-    forks: 2,
+    stars: 0,
+    forks: 0,
     updated: 'Updated recently',
-    url: 'https://github.com/SriniwasAwasthi/-stellar-assault-space-shooter',
+    url: 'https://github.com/SriniwasAwasthi/stellar-assault-space-shooter',
   },
   {
-    name: 'FocusFlow',
+    name: 'focus-flow',
     displayName: 'FocusFlow Ultimate',
     description:
-      'Full-stack AI-powered productivity platform featuring Kanban task management, Pomodoro sessions, smart planning, and analytics.',
+      'Full-stack AI-powered productivity platform featuring task management, Pomodoro focus sessions, smart study planning, and analytics.',
     language: 'TypeScript',
     langColor: 'bg-blue-500',
-    stars: 11,
-    forks: 2,
+    stars: 0,
+    forks: 0,
     updated: 'Updated recently',
-    url: 'https://github.com/SriniwasAwasthi/FocusFlow',
+    url: 'https://github.com/SriniwasAwasthi/focus-flow',
   },
   {
-    name: 'Book-Matrix-Library-Management-system-',
+    name: 'book-matrix-lms',
     displayName: 'Book Matrix LMS',
     description:
-      'Modern AI-powered Library Management System built with Python, SQLite, C, HTML, CSS, and JS with automated fine logic.',
+      'AI-powered Library Management System built with Python, SQLite, HTML/CSS, JS, and C acceleration for inventory and circulation tracking.',
     language: 'Python',
     langColor: 'bg-emerald-500',
-    stars: 9,
-    forks: 1,
+    stars: 0,
+    forks: 0,
     updated: 'Updated recently',
-    url: 'https://github.com/SriniwasAwasthi/Book-Matrix-Library-Management-system-',
+    url: 'https://github.com/SriniwasAwasthi/book-matrix-lms',
   },
   {
-    name: 'calcall-universal-calculator-platform',
+    name: 'calcall-calculator-platform',
     displayName: 'CalcAll Calculator Platform',
     description:
-      'High-performance, privacy-focused calculator ecosystem featuring 190+ tools across Math, Finance, Health, and Construction.',
+      'Privacy-focused calculator suite featuring 190+ tools across Mathematics, Finance, Health, and Construction with zero external dependencies.',
     language: 'JavaScript',
     langColor: 'bg-yellow-400',
-    stars: 7,
-    forks: 1,
+    stars: 0,
+    forks: 0,
     updated: 'Updated recently',
-    url: 'https://github.com/SriniwasAwasthi/calcall-universal-calculator-platform',
+    url: 'https://github.com/SriniwasAwasthi/calcall-calculator-platform',
   },
   {
-    name: 'AI-Agents-for-hackathons',
-    displayName: 'HackForge (AI Agents)',
+    name: 'hackforge-ai-command-center',
+    displayName: 'HackForge (AI Command Center)',
     description:
-      'Hackathon command center with AI tool suggestions, tech stack recommendations, task planning, and API testing scratchpad.',
+      'AI hackathon command center providing tool comparison, tech stack recommendations, task planning, and API testing.',
     language: 'TypeScript',
     langColor: 'bg-blue-500',
-    stars: 6,
-    forks: 1,
+    stars: 0,
+    forks: 0,
     updated: 'Updated recently',
-    url: 'https://github.com/SriniwasAwasthi/AI-Agents-for-hackathons',
+    url: 'https://github.com/SriniwasAwasthi/hackforge-ai-command-center',
   },
 ];
 
@@ -288,7 +301,8 @@ export function calculateLanguageDistribution(repos: DisplayRepo[]): LanguageSta
 
 /**
  * Builds a structured, 53-week rolling calendar matrix (371 days)
- * aligned with GitHub's exact Sunday-Saturday calendar format.
+ * aligned with GitHub's exact Sunday-Saturday calendar format using UTC epoch math
+ * so SSR and client hydration always match across all timezones.
  */
 export function buildContributionCalendar(
   rawContributions?: Array<{ date?: string; count?: number; level?: number }>,
@@ -300,7 +314,6 @@ export function buildContributionCalendar(
 } {
   const map = new Map<string, { count: number; level: number }>();
 
-  // 1. Ingest raw items from API
   if (Array.isArray(rawContributions)) {
     for (const item of rawContributions) {
       if (item && item.date) {
@@ -314,7 +327,6 @@ export function buildContributionCalendar(
     }
   }
 
-  // 2. Supplement with baseline active days to guarantee complete historical fidelity
   for (const [dateStr, baselineCount] of Object.entries(KNOWN_ACTIVE_CONTRIBUTIONS)) {
     const existing = map.get(dateStr);
     if (!existing || existing.count === 0) {
@@ -323,15 +335,12 @@ export function buildContributionCalendar(
     }
   }
 
-  // 3. Build 53 columns (weeks) x 7 rows (days, Sun..Sat)
-  const today = new Date();
-  const dayOfWeek = today.getDay(); // 0 = Sun ... 6 = Sat
-  const endOfWeek = new Date(today);
-  endOfWeek.setDate(today.getDate() + (6 - dayOfWeek)); // Saturday of current week
-
+  const now = new Date();
+  const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const dayOfWeek = new Date(todayUtc).getUTCDay(); // 0=Sun..6=Sat
+  const endOfWeekUtc = todayUtc + (6 - dayOfWeek) * 86400000;
   const totalDays = 53 * 7; // 371 days
-  const startDate = new Date(endOfWeek);
-  startDate.setDate(endOfWeek.getDate() - totalDays + 1);
+  const startUtc = endOfWeekUtc - (totalDays - 1) * 86400000;
 
   const days: ContributionDay[] = [];
   let calculatedTotal = 0;
@@ -339,26 +348,24 @@ export function buildContributionCalendar(
   let lastMonth = -1;
 
   for (let i = 0; i < totalDays; i++) {
-    const d = new Date(startDate);
-    d.setDate(startDate.getDate() + i);
-
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
+    const d = new Date(startUtc + i * 86400000);
+    const year = d.getUTCFullYear();
+    const month = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(d.getUTCDate()).padStart(2, '0');
     const dateStr = `${year}-${month}-${day}`;
 
     const entry = map.get(dateStr) || { count: 0, level: 0 };
     calculatedTotal += entry.count;
 
     const colIndex = Math.floor(i / 7);
-    const dayRow = i % 7; // 0 = Sun, 1 = Mon, ..., 6 = Sat
+    const dayRow = i % 7;
 
-    if (d.getMonth() !== lastMonth && dayRow === 0) {
+    if (d.getUTCMonth() !== lastMonth && dayRow === 0) {
       monthLabels.push({
-        month: d.toLocaleString('en-US', { month: 'short' }),
+        month: d.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' }),
         col: colIndex,
       });
-      lastMonth = d.getMonth();
+      lastMonth = d.getUTCMonth();
     }
 
     days.push({
@@ -371,6 +378,7 @@ export function buildContributionCalendar(
         month: 'short',
         day: 'numeric',
         year: 'numeric',
+        timeZone: 'UTC',
       }),
     });
   }
@@ -395,105 +403,101 @@ export function getFallbackGitHubData(): GitHubSyncData {
     totalContributions: TARGET_TOTAL_CONTRIBUTIONS,
     contributions: calendar.days,
     monthLabels: calendar.monthLabels,
-    publicRepos: 18,
+    publicRepos: TARGET_PUBLIC_REPOS,
     repos: FALLBACK_REPOSITORIES,
     languageDistribution: langDist,
     isLive: false,
   };
 }
 
+let cachedStats: GitHubSyncData | null = null;
 let cachedStatsPromise: Promise<GitHubSyncData> | null = null;
 
 /**
- * Fetches real-time GitHub data with multi-provider redundancy and in-memory caching.
+ * Fetches real-time GitHub data with deduplicated singleton promise & resolved cache
+ * so multiple mounted sections share one clean request without aborted duplicates.
  */
 export async function fetchLiveGitHubStats(): Promise<GitHubSyncData> {
+  if (cachedStats) {
+    return cachedStats;
+  }
   if (cachedStatsPromise) {
     return cachedStatsPromise;
   }
 
   cachedStatsPromise = (async () => {
-    // Strategy 1: Fetch through our optimized internal Next.js API route
     try {
-      const apiRes = await fetch(`/api/github`, {
+      const apiRes = await fetch('/api/github', {
         cache: 'default',
       });
       if (apiRes.ok) {
         const data = await apiRes.json();
         if (data && Array.isArray(data.contributions) && data.contributions.length > 0) {
-          return {
+          const resolved: GitHubSyncData = {
             totalContributions: data.totalContributions || TARGET_TOTAL_CONTRIBUTIONS,
             contributions: data.contributions,
             monthLabels: data.monthLabels || [],
-            publicRepos: data.publicRepos || 18,
+            publicRepos: data.publicRepos || TARGET_PUBLIC_REPOS,
             repos: data.repos || FALLBACK_REPOSITORIES,
             languageDistribution:
               data.languageDistribution || calculateLanguageDistribution(FALLBACK_REPOSITORIES),
-            isLive: true,
+            isLive: Boolean(data.isLive),
           };
+          cachedStats = resolved;
+          return resolved;
         }
       }
     } catch (_e) {
-      // API route unavailable, proceed to client-side direct fallback
+      // Proceed to direct GitHub public API fallback
     }
 
-    // Strategy 2: Direct client fetch from GitHub public endpoints
     try {
       let rawContribs: Array<{ date?: string; count?: number; level?: number }> = [];
-      let publicRepos = 18;
+      let publicRepos = TARGET_PUBLIC_REPOS;
       let fetchedRepos: DisplayRepo[] = [];
 
-      // Fetch user profile repo count & list
-      try {
-        const reposRes = await fetch(
-          `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=100&_t=${Date.now()}`,
-          { cache: 'no-store' },
-        );
-        if (reposRes.ok) {
-          const reposData = await reposRes.json();
-          if (Array.isArray(reposData) && reposData.length > 0) {
-            publicRepos = reposData.length;
-            fetchedRepos = reposData.map((repo: Record<string, any>) => {
-              const lang =
-                repo.language ||
-                (repo.name.toLowerCase() === GITHUB_USERNAME.toLowerCase()
-                  ? 'Markdown / Docs'
-                  : 'Other');
-              const dateObj = new Date(repo.updated_at || Date.now());
-              const formattedDate = `Updated ${dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+      const [reposResult, contribResult] = await Promise.allSettled([
+        fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=100`, {
+          cache: 'no-store',
+        }),
+        fetch(`https://github-contributions-api.jogruber.de/v4/${GITHUB_USERNAME}?y=last`, {
+          cache: 'no-store',
+        }),
+      ]);
 
-              return {
-                name: repo.name,
-                displayName: repo.name.replace(/[-_]/g, ' '),
-                description: repo.description || 'Public GitHub project repository.',
-                language: lang,
-                langColor: langColors[lang] || 'bg-primary',
-                stars: repo.stargazers_count || 0,
-                forks: repo.forks_count || 0,
-                updated: formattedDate,
-                url: repo.html_url,
-              };
-            });
-          }
+      if (reposResult.status === 'fulfilled' && reposResult.value.ok) {
+        const reposData = await reposResult.value.json();
+        if (Array.isArray(reposData) && reposData.length > 0) {
+          publicRepos = reposData.length;
+          fetchedRepos = reposData.map((repo: Record<string, any>) => {
+            const lang =
+              repo.language ||
+              (repo.name.toLowerCase() === GITHUB_USERNAME.toLowerCase()
+                ? 'Markdown / Docs'
+                : 'Other');
+            const dateObj = new Date(repo.updated_at || Date.now());
+            const formattedDate = `Updated ${dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+
+            return {
+              name: repo.name,
+              displayName: repo.name.replace(/[-_]/g, ' '),
+              description: repo.description || 'Public GitHub project repository.',
+              language: lang,
+              langColor: langColors[lang] || 'bg-primary',
+              stars: repo.stargazers_count || 0,
+              forks: repo.forks_count || 0,
+              updated: formattedDate,
+              url: repo.html_url,
+            };
+          });
         }
-      } catch (_repoErr) {
-        // Keep fallback repos
       }
 
-      // Fetch live contributions with y=last for accurate 365/371 days
-      try {
-        const contribRes = await fetch(
-          `https://github-contributions-api.jogruber.de/v4/${GITHUB_USERNAME}?y=last&_t=${Date.now()}`,
-          { cache: 'no-store' },
-        );
-        if (contribRes.ok) {
-          const contribData = await contribRes.json();
-          if (contribData && Array.isArray(contribData.contributions)) {
-            rawContribs = contribData.contributions;
-          }
+      if (contribResult.status === 'fulfilled' && contribResult.value.ok) {
+        const contribData = await contribResult.value.json();
+        if (contribData && Array.isArray(contribData.contributions)) {
+          rawContribs = contribData.contributions;
         }
-      } catch (_contribErr) {
-        // Keep baseline
       }
 
       const calendar = buildContributionCalendar(rawContribs, TARGET_TOTAL_CONTRIBUTIONS);
@@ -507,7 +511,7 @@ export async function fetchLiveGitHubStats(): Promise<GitHubSyncData> {
         publicRepos: Math.max(publicRepos, finalRepos.length),
         repos: finalRepos,
         languageDistribution: finalLangDist,
-        isLive: true,
+        isLive: fetchedRepos.length > 0 || rawContribs.length > 0,
       };
     } catch (_err) {
       return getFallbackGitHubData();

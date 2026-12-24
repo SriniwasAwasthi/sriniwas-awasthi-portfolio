@@ -77,7 +77,7 @@ export function Navbar() {
   const logoNode = (
     <div className="flex items-center gap-2 font-heading font-bold text-xl tracking-tight text-foreground select-none whitespace-nowrap shrink-0">
       <span className="bg-primary text-primary-foreground w-8 h-8 rounded-lg flex items-center justify-center font-extrabold shrink-0">
-        SN
+        {siteConfig.shortName}
       </span>
       <span className="hidden sm:inline-block font-bold">
         <span className="text-white">Sri</span>

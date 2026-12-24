@@ -18,7 +18,7 @@ export function Footer() {
             className="font-heading font-bold text-lg text-foreground flex items-center gap-1.5"
           >
             <span className="bg-[#39FF14] text-[#030503] w-7 h-7 rounded flex items-center justify-center font-extrabold text-xs shadow-[0_0_12px_#39FF14]">
-              SN
+              {siteConfig.shortName}
             </span>
             <span>
               <span className="text-white">Sri</span>

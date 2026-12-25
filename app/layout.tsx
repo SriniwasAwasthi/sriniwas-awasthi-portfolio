@@ -75,12 +75,12 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     images: [
       {
-        url: '/large-banner.png',
+        url: '/large-banner.jpg',
         secureUrl: siteConfig.ogImage,
         width: 1200,
         height: 630,
         alt: `${siteConfig.name} — Full-Stack Software Engineer & AI Builder`,
-        type: 'image/png',
+        type: 'image/jpeg',
       },
     ],
   },
@@ -89,7 +89,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: siteConfig.ogTitle,
     description: siteConfig.ogDescription,
-    images: ['/large-banner.png'],
+    images: ['/large-banner.jpg'],
     creator: '@SriniwasAwasthi',
   },
 

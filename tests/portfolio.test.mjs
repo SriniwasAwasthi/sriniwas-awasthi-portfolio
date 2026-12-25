@@ -112,22 +112,25 @@ test('Open Graph Assets & Metadata: social preview banner and icons are configur
   const fs = await import('node:fs');
   const path = await import('node:path');
 
+  const bannerJpg = path.resolve('public/large-banner.jpg');
   const bannerPng = path.resolve('public/large-banner.png');
   const iconPng = path.resolve('public/icon.png');
   const appleIconPng = path.resolve('public/apple-icon.png');
 
-  assert.ok(fs.existsSync(bannerPng), 'public/large-banner.png must exist');
+  assert.ok(fs.existsSync(bannerJpg), 'public/large-banner.jpg must exist');
+  assert.ok(fs.existsSync(bannerPng), 'public/large-banner.png must exist for backwards compatibility');
   assert.ok(fs.existsSync(iconPng), 'public/icon.png must exist');
   assert.ok(fs.existsSync(appleIconPng), 'public/apple-icon.png must exist');
 
-  const bannerSize = fs.statSync(bannerPng).size;
-  assert.ok(bannerSize > 10000 && bannerSize < 600000, `public/large-banner.png size (${bannerSize} bytes) should be lightweight (<600KB) for WhatsApp/Instagram`);
+  const bannerSize = fs.statSync(bannerJpg).size;
+  assert.ok(bannerSize > 10000 && bannerSize < 150000, `public/large-banner.jpg size (${bannerSize} bytes) should be ultra-lightweight (<150KB) for fast chat previews`);
 
   const siteTs = fs.readFileSync(path.resolve('config/site.ts'), 'utf8');
-  assert.ok(siteTs.includes('https://sriniwas-awasthi-portfolio.netlify.app/large-banner.png'), 'siteConfig.ogImage must point to Netlify large-banner.png');
+  assert.ok(siteTs.includes('https://sriniwas-awasthi-portfolio.netlify.app/large-banner.jpg'), 'siteConfig.ogImage must point to Netlify large-banner.jpg');
 
   const layoutTsx = fs.readFileSync(path.resolve('app/layout.tsx'), 'utf8');
-  assert.ok(layoutTsx.includes("url: '/large-banner.png'"), 'openGraph.images must reference /large-banner.png');
+  assert.ok(layoutTsx.includes("url: '/large-banner.jpg'"), 'openGraph.images must reference /large-banner.jpg');
+  assert.ok(layoutTsx.includes("type: 'image/jpeg'"), 'openGraph.images must declare image/jpeg');
   assert.ok(layoutTsx.includes("card: 'summary_large_image'"), 'twitter.card must be summary_large_image');
   assert.doesNotMatch(layoutTsx, /color:\s*'#ffffff'/, 'viewport themeColor must not conflict with light #ffffff');
   assert.ok(layoutTsx.includes("creator: 'Sriniwas Awasthi'"), 'creator metadata must use full name Sriniwas Awasthi');

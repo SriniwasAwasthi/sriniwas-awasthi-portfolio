@@ -8,7 +8,7 @@ export const siteConfig = {
   ogDescription:
     'CS Undergraduate (Class of 2028) building TypeScript, Next.js, Python/PyQt6, and applied AI systems. Explore flagship case studies, GitHub activity, and resume.',
   url: 'https://sriniwas-awasthi-portfolio.netlify.app',
-  ogImage: 'https://sriniwas-awasthi-portfolio.netlify.app/large-banner.png',
+  ogImage: 'https://sriniwas-awasthi-portfolio.netlify.app/large-banner.jpg',
   googleAnalyticsId: process.env.NEXT_PUBLIC_GA_ID || 'G-4K6M13FVMB',
   verifiedTestSuitesCount: 4,
   links: {

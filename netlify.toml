@@ -14,3 +14,9 @@
     Content-Disposition = "inline"
     Cache-Control = "public, max-age=0, must-revalidate"
 
+[[redirects]]
+  from = "/SRINIWAS_AWASTHI_RESUME.pdf"
+  to = "/Sriniwas_Awasthi_Resume.pdf"
+  status = 301
+
+

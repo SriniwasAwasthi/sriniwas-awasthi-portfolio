@@ -49,7 +49,6 @@ test('Resume Assets: valid ATS single-page resume PDFs exist in public directory
     'SRINIWAS_Resume.pdf',
     'Sriniwas_Awasthi_Resume.pdf',
     'resume.pdf',
-    'SRINIWAS_AWASTHI_RESUME.pdf',
     'sriniwas-awasthi-resume.pdf',
   ];
 

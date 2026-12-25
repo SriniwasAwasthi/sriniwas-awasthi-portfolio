@@ -295,7 +295,7 @@ const PillNav = ({
 
               <div className="mobile-menu-actions">
                 <a
-                  href="/SRINIWAS_Resume.pdf"
+                  href="/Sriniwas_Awasthi_Resume.pdf"
                   target="_blank"
                   rel="noopener noreferrer"
                   download="Sriniwas_Awasthi_Resume.pdf"

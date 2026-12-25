@@ -238,7 +238,7 @@ export function ContactSection() {
             <Reveal delay={0.25}>
               <div className="space-y-4">
                 <a
-                  href="/SRINIWAS_Resume.pdf"
+                  href="/Sriniwas_Awasthi_Resume.pdf"
                   download="Sriniwas_Awasthi_Resume.pdf"
                   target="_blank"
                   rel="noopener noreferrer"
